@@ -3,6 +3,7 @@ import asyncio
 import base64
 import json
 import subprocess
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -48,8 +49,15 @@ def elevenlabs(cfg: Config, text: str, out: Path, prev: str = "", nxt: str = "")
     }
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"xi-api-key": cfg.elevenlabs_key, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        detalle = e.read().decode(errors="replace")[:500]
+        pista = {401: "la llave ELEVENLABS_API_KEY está mal o le faltan permisos de Text to Speech",
+                 402: "tu plan de ElevenLabs no permite esta voz por API (las voces de la Voice Library piden plan de pago) o se acabaron los créditos",
+                 404: "el ELEVENLABS_VOICE_ID no existe"}.get(e.code, "")
+        raise RuntimeError(f"ElevenLabs respondió {e.code}: {pista}\n{detalle}") from None
     out.write_bytes(base64.b64decode(data["audio_base64"]))
     al = data.get("alignment") or data.get("normalized_alignment")
     return _words_from_chars(al["characters"], al["character_start_times_seconds"],
