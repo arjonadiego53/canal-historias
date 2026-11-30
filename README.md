@@ -10,7 +10,8 @@ Pipeline del canal **Historias Sin Pantalla** (nombre pendiente de confirmar): h
 | Carpeta | Qué tiene |
 | --- | --- |
 | `docs/` | Biblia de estilo, nombres revisados, cómo funciona la automatización |
-| `historias/cola.json` | Las 20 historias en orden de producción |
+| `cuentas.json` | La red de cuentas por nicho (activa, en espera) |
+| `historias/cola.json` | Las historias en orden de producción, con su cuenta |
 | `guiones/` | Guiones escritos (Shorts y el primer video largo) |
 | `escenas/` | Guiones ya divididos en escenas con prompt de imagen: lo que se renderiza |
 | `pipeline/` | Código: voz, imágenes, subtítulos, montaje |
@@ -21,6 +22,7 @@ Pipeline del canal **Historias Sin Pantalla** (nombre pendiente de confirmar): h
 
 ```bash
 pip install -r requirements.txt   # y tener ffmpeg instalado
+python -m pipeline.qa escenas/*.json   # control de calidad
 TTS_PROVIDER=silent IMAGE_PROVIDER=placeholder python -m pipeline.make_video escenas/01-no-tengo-boca.json
 ```
 

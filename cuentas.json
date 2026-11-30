@@ -1,0 +1,18 @@
+{
+  "nota": "Red de cuentas. Cada cuenta tiene su nicho, voz y estilo visual propios para que no parezcan plantilla. Una cuenta nueva solo se abre cuando la anterior cumple la puerta de calidad (docs/control-de-calidad.md). Los nombres de las cuentas 2–4 son propuestas.",
+  "cuentas": [
+    {"id": "historias", "nombre": "Historias Sin Pantalla", "estado": "activa (lanza 26-dic-2026)",
+     "nicho": "libros, cuentos y videojuegos sin adaptación al cine", "estilo": "oleo",
+     "voz_var": "ELEVENLABS_VOICE_ID", "metricool_blog_id": 7885911, "licencia_fuente": null},
+    {"id": "scp", "nombre": "(por decidir) Archivo Contenido", "estado": "en espera (abre ~feb-2027)",
+     "nicho": "expedientes de la Fundación SCP", "estilo": "noir",
+     "voz_var": "ELEVENLABS_VOICE_ID_SCP", "metricool_blog_id": null,
+     "licencia_fuente": "CC BY-SA 3.0: citar autor y link del artículo en cada descripción y declarar la misma licencia"},
+    {"id": "mitos", "nombre": "(por decidir)", "estado": "en espera (abre ~abr-2027)",
+     "nicho": "mitología mesoamericana y leyendas de México", "estilo": "grabado",
+     "voz_var": "ELEVENLABS_VOICE_ID_MITOS", "metricool_blog_id": null, "licencia_fuente": null},
+    {"id": "evolucion", "nombre": "(por decidir)", "estado": "idea (abre ~jun-2027 si las 3 anteriores van bien)",
+     "nicho": "evolución especulativa y futuros posibles", "estilo": "oleo",
+     "voz_var": "ELEVENLABS_VOICE_ID_EVO", "metricool_blog_id": null, "licencia_fuente": null}
+  ]
+}

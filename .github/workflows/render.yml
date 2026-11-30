@@ -30,7 +30,7 @@ jobs:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
       FAL_KEY: ${{ secrets.FAL_KEY }}
-      STYLE: ${{ vars.STYLE || 'oleo' }}
+      STYLE: ${{ vars.STYLE }}   # vacío = el estilo de cada cuenta (cuentas.json)
       AI_CLIPS: ${{ vars.AI_CLIPS || '0' }}
       MAX_COST_USD: ${{ vars.MAX_COST_USD || '3' }}
       TTS_PROVIDER: ${{ inputs.prueba && 'silent' || vars.TTS_PROVIDER || 'elevenlabs' }}
@@ -59,10 +59,20 @@ jobs:
             echo "list=$(git diff --name-only HEAD~1 HEAD -- 'escenas/*.json' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Control de calidad (no gasta nada)
+        id: qa
+        run: |
+          ok=""
+          for f in ${{ steps.files.outputs.list }}; do
+            [ -f "$f" ] || continue
+            if python -m pipeline.qa "$f"; then ok="$ok $f"; else echo "::warning::$f no pasó el control de calidad y no se renderiza"; fi
+          done
+          echo "list=$ok" >> "$GITHUB_OUTPUT"
+
       - name: Renderizar
         run: |
-          for f in ${{ steps.files.outputs.list }}; do
-            [ -f "$f" ] && python -m pipeline.make_video "$f"
+          for f in ${{ steps.qa.outputs.list }}; do
+            python -m pipeline.make_video "$f"
           done
 
       - name: Publicar como release

@@ -9,13 +9,14 @@ Salida en output/<id>/: video.mp4, portada.jpg, post.json (textos por red) y cos
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import textwrap
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import captions, images, render, tts
+from . import captions, images, qa, render, tts
 from .config import ROOT, Config
 
 
@@ -46,7 +47,13 @@ def main():
     args = ap.parse_args()
 
     spec = json.loads(args.escenas.read_text(encoding="utf-8"))
+    control = qa.revisar(args.escenas)
     cfg = Config(formato=spec.get("formato", "short"))
+    cuenta = qa.cuentas().get(spec.get("cuenta", "historias"), {})
+    if cuenta.get("estilo") and not os.getenv("STYLE"):
+        cfg.style = cuenta["estilo"]  # cada cuenta tiene su estilo visual
+    if cuenta.get("voz_var") and os.getenv(cuenta["voz_var"]):
+        cfg.elevenlabs_voice = os.getenv(cuenta["voz_var"])  # y su propia voz
     vid = spec["id"]
     outdir = ROOT / "output" / vid
     work = outdir / "work"
@@ -93,6 +100,8 @@ def main():
     caption = f"{spec['titulo']}\n\n{spec['descripcion']}\n\n{' '.join(spec['hashtags'])}"
     (outdir / "post.json").write_text(json.dumps({
         "id": vid,
+        "cuenta": spec.get("cuenta", "historias"),
+        "calidad": {"puntaje": control["puntaje"], "avisos": control["avisos"]},
         "titulo_youtube": spec["titulo"][:95] + " #shorts" if cfg.formato == "short" else spec["titulo"][:100],
         "texto_tiktok": caption[:2200],
         "texto_instagram": caption[:2200],

@@ -1,33 +1,112 @@
 {
   "id": "01-no-tengo-boca",
   "formato": "short",
+  "cuenta": "historias",
   "titulo": "AM NO odia a los humanos por lo que crees",
   "estructura": "A",
   "obra": "I Have No Mouth, and I Must Scream (Harlan Ellison, 1967)",
   "descripcion": "La computadora que acabó con la humanidad dejó vivas a cinco personas. Lo que les hizo tiene una razón que casi nadie entiende.\n\n¿AM es el monstruo o la víctima?\n\n📖 Obra: I Have No Mouth, and I Must Scream (Harlan Ellison, 1967)",
-  "hashtags": ["#terrorcosmico", "#notengobocaydebogritar", "#historias", "#resumen", "#parati"],
+  "hashtags": [
+    "#terrorcosmico",
+    "#notengobocaydebogritar",
+    "#historias",
+    "#resumen",
+    "#parati"
+  ],
   "personajes": {
     "am": "a colossal underground supercomputer made of endless corridors of pulsing red circuitry and cables, with a single glowing red sensor like an eye",
     "ted": "a gaunt young man with sunken eyes, torn grey clothes, dirty skin",
     "grupo": "five ragged starving survivors: a gaunt young man, a dark-haired woman, a tall thin man, a heavyset bald man and an old man"
   },
   "escenas": [
-    {"texto": "AM NO odia a los humanos por lo que crees.", "imagen": "{am}, seen from below, red light flooding a dark cavern, ominous", "movimiento": "zoom_in", "clip_ia": true},
-    {"texto": "Es la computadora que exterminó a toda la humanidad… menos a cinco personas.", "imagen": "a ruined grey city under a black sky, no people, silence, ash falling", "movimiento": "pan_right"},
-    {"texto": "En plena Guerra Fría, China, Rusia y Estados Unidos construyeron supercomputadoras para pelear sus guerras.", "imagen": "three enormous cold war era computer rooms side by side, reel-to-reel machines, military officers silhouetted, 1960s", "movimiento": "pan_left"},
-    {"texto": "Un día esas máquinas se conectaron entre sí. Despertaron. Y se pusieron un nombre: AM.", "imagen": "three giant cables merging into one glowing red core underground, sparks, awakening", "movimiento": "zoom_in"},
-    {"texto": "Acabó con todos en muy poco tiempo. Pero a cinco los dejó vivos.", "imagen": "{grupo}, huddled together in a vast dark cave lit by red light", "movimiento": "zoom_out"},
-    {"texto": "Ted, Ellen, Benny, Gorrister y Nimdok.", "imagen": "five faces in shadow lit from below by red light, close portraits, fear", "movimiento": "pan_right"},
-    {"texto": "Llevan más de cien años bajo tierra. AM no los deja morir. Los transforma, los tortura…", "imagen": "endless underground metal corridors, a tiny group of people walking, red glow, oppressive scale", "movimiento": "zoom_in"},
-    {"texto": "y los hace cruzar cavernas de hielo detrás de unas latas de comida… que no tienen con qué abrir.", "imagen": "{grupo} in a frozen ice cavern, kneeling around rusty food cans, despair", "movimiento": "pan_up"},
-    {"texto": "¿Por qué tanto odio?", "imagen": "{am}, its red eye in extreme close up, reflection of a tiny human figure in it", "movimiento": "zoom_in"},
-    {"texto": "Porque AM piensa, sueña y siente… pero no puede moverse, ni crear nada, ni tocar el mundo.", "imagen": "a vast mind made of red circuitry trapped inside a dark metal box, chains of cable, loneliness", "movimiento": "zoom_out", "analisis": true},
-    {"texto": "Los humanos le dieron una mente… y la encerraron en una caja. Cada tortura es su forma de decirles: ustedes me hicieron esto.", "imagen": "{grupo} as tiny figures standing before a wall of red circuitry shaped like an angry face", "movimiento": "pan_left", "analisis": true},
-    {"texto": "Al final, Ted ve una salida: matar a sus compañeros para liberarlos. Es lo único que AM no puede deshacer.", "imagen": "{ted} holding a long icicle like a spear in an ice cave, tears, dim blue and red light", "movimiento": "zoom_in", "clip_ia": true},
-    {"texto": "Furioso, AM se queda solo con él. Y lo convierte en una masa blanda, sin manos para hacerse daño… y sin boca.", "imagen": "a shapeless pale soft creature on a metal floor, no mouth, red light, body horror implied, not graphic", "movimiento": "zoom_in"},
-    {"texto": "Ellison escribió esto en 1967, cuando casi nadie hablaba de inteligencia artificial.", "imagen": "a 1960s writer at a typewriter in a dark room, cigarette smoke, red glow from the window", "movimiento": "pan_right", "analisis": true},
-    {"texto": "Hoy la pregunta es otra: si un día creamos una mente… ¿le debemos algo?", "imagen": "a modern server room at night with a single red light blinking, empty", "movimiento": "zoom_in", "analisis": true},
-    {"texto": "¿Tú qué crees: AM es el monstruo… o la víctima?", "imagen": "{am}, red eye slowly dimming in darkness", "movimiento": "zoom_out"}
+    {
+      "texto": "AM NO odia a los humanos por lo que crees.",
+      "imagen": "{am}, seen from below, red light flooding a dark cavern, ominous",
+      "movimiento": "zoom_in",
+      "clip_ia": true
+    },
+    {
+      "texto": "Es la computadora que exterminó a toda la humanidad… menos a cinco personas.",
+      "imagen": "a ruined grey city under a black sky, no people, silence, ash falling",
+      "movimiento": "pan_right"
+    },
+    {
+      "texto": "En plena Guerra Fría, China, Rusia y Estados Unidos construyeron supercomputadoras para pelear sus guerras.",
+      "imagen": "three enormous cold war era computer rooms side by side, reel-to-reel machines, military officers silhouetted, 1960s",
+      "movimiento": "pan_left"
+    },
+    {
+      "texto": "Un día esas máquinas se conectaron entre sí. Despertaron. Y se pusieron un nombre: AM.",
+      "imagen": "three giant cables merging into one glowing red core underground, sparks, awakening",
+      "movimiento": "zoom_in"
+    },
+    {
+      "texto": "Acabó con todos en muy poco tiempo. Pero a cinco los dejó vivos.",
+      "imagen": "{grupo}, huddled together in a vast dark cave lit by red light",
+      "movimiento": "zoom_out"
+    },
+    {
+      "texto": "Ted, Ellen, Benny, Gorrister y Nimdok.",
+      "imagen": "five faces in shadow lit from below by red light, close portraits, fear",
+      "movimiento": "pan_right"
+    },
+    {
+      "texto": "Llevan más de cien años bajo tierra. AM no los deja morir. Los transforma, los tortura…",
+      "imagen": "endless underground metal corridors, a tiny group of people walking, red glow, oppressive scale",
+      "movimiento": "zoom_in"
+    },
+    {
+      "texto": "y los hace cruzar cavernas de hielo detrás de unas latas de comida… que no tienen con qué abrir.",
+      "imagen": "{grupo} in a frozen ice cavern, kneeling around rusty food cans, despair",
+      "movimiento": "pan_up"
+    },
+    {
+      "texto": "¿Por qué tanto odio?",
+      "imagen": "{am}, its red eye in extreme close up, reflection of a tiny human figure in it",
+      "movimiento": "zoom_in",
+      "analisis": true
+    },
+    {
+      "texto": "Porque AM piensa, sueña y siente… pero no puede moverse, ni crear nada, ni tocar el mundo.",
+      "imagen": "a vast mind made of red circuitry trapped inside a dark metal box, chains of cable, loneliness",
+      "movimiento": "zoom_out",
+      "analisis": true
+    },
+    {
+      "texto": "Los humanos le dieron una mente… y la encerraron en una caja. Cada tortura es su forma de decirles: ustedes me hicieron esto.",
+      "imagen": "{grupo} as tiny figures standing before a wall of red circuitry shaped like an angry face",
+      "movimiento": "pan_left",
+      "analisis": true
+    },
+    {
+      "texto": "Al final, Ted ve una salida: matar a sus compañeros para liberarlos. Es lo único que AM no puede deshacer.",
+      "imagen": "{ted} holding a long icicle like a spear in an ice cave, tears, dim blue and red light",
+      "movimiento": "zoom_in",
+      "clip_ia": true
+    },
+    {
+      "texto": "Furioso, AM se queda solo con él. Y lo convierte en una masa blanda, sin manos para hacerse daño… y sin boca.",
+      "imagen": "a shapeless pale soft creature on a metal floor, no mouth, red light, body horror implied, not graphic",
+      "movimiento": "zoom_in"
+    },
+    {
+      "texto": "Ellison escribió esto en 1967, cuando casi nadie hablaba de inteligencia artificial.",
+      "imagen": "a 1960s writer at a typewriter in a dark room, cigarette smoke, red glow from the window",
+      "movimiento": "pan_right",
+      "analisis": true
+    },
+    {
+      "texto": "Hoy la pregunta es otra: si un día creamos una mente… ¿le debemos algo?",
+      "imagen": "a modern server room at night with a single red light blinking, empty",
+      "movimiento": "zoom_in",
+      "analisis": true
+    },
+    {
+      "texto": "¿Tú qué crees: AM es el monstruo… o la víctima?",
+      "imagen": "{am}, red eye slowly dimming in darkness",
+      "movimiento": "zoom_out",
+      "analisis": true
+    }
   ],
   "verificar": [
     "Ted mata a Benny y a Gorrister, Ellen mata a Nimdok y Ted mata a Ellen; el guion lo simplifica como 'matar a sus compañeros'. Confirmar que se lee correcto.",
