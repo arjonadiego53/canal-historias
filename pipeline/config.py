@@ -32,7 +32,7 @@ class Config:
     fal_image_model: str = os.getenv("FAL_IMAGE_MODEL", "fal-ai/flux/schnell")
     fal_video_model: str = os.getenv("FAL_VIDEO_MODEL", "fal-ai/kling-video/v2.5-turbo/pro/image-to-video")
     fps: int = 30
-    pause: float = 0.30                          # silencio entre escenas (s)
+    pause: float = 0.20                          # silencio entre escenas (s)
     max_cost_usd: float = float(os.getenv("MAX_COST_USD", "3"))   # tope de gasto por video
     font: str = os.getenv("CAPTION_FONT", "DejaVu Sans")
     music_dir: Path = field(default_factory=lambda: ROOT / "assets" / "music")

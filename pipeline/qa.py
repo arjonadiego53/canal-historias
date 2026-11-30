@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .config import ROOT
 
-PALABRAS_POR_SEG = 2.6        # ritmo medido de la voz del narrador
+PALABRAS_POR_SEG = 2.1        # medido 30-nov: 229 palabras = 121 s a velocidad 0.95; ajustado para 1.05
 RANGO_SHORT = (62, 110)       # segundos: >1 min para Creator Rewards, <110 s para no perder retención
 RANGO_LARGO = (540, 1080)
 MIN_ANALISIS = 0.30

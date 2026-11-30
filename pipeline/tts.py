@@ -43,7 +43,7 @@ def elevenlabs(cfg: Config, text: str, out: Path, prev: str = "", nxt: str = "")
     body = {
         "text": text,
         "model_id": cfg.elevenlabs_model,
-        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2, "speed": 0.95},
+        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2, "speed": 1.05},
         "previous_text": prev or None,
         "next_text": nxt or None,
     }
