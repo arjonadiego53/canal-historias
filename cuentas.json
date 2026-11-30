@@ -1,7 +1,7 @@
 {
   "nota": "Red de cuentas. Cada cuenta tiene su nicho, voz y estilo visual propios para que no parezcan plantilla. Una cuenta nueva solo se abre cuando la anterior cumple la puerta de calidad (docs/control-de-calidad.md). Los nombres de las cuentas 2–4 son propuestas.",
   "cuentas": [
-    {"id": "historias", "nombre": "Historias Sin Pantalla", "estado": "activa (lanza 26-dic-2026)",
+    {"id": "historias", "nombre": "Abismo de Historias", "handle": "@abismodehistorias", "estado": "activa (lanza 21-dic-2026)",
      "nicho": "libros, cuentos y videojuegos sin adaptación al cine", "estilo": "oleo",
      "voz_var": "ELEVENLABS_VOICE_ID", "metricool_blog_id": 7885911, "licencia_fuente": null},
     {"id": "scp", "nombre": "(por decidir) Archivo Contenido", "estado": "en espera (abre ~feb-2027)",

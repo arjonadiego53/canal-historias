@@ -1,6 +1,6 @@
 # canal-historias
 
-Pipeline del canal **Historias Sin Pantalla** (nombre pendiente de confirmar): historias de libros, videojuegos y mitos sin adaptación al cine, narradas con IA para TikTok, YouTube Shorts e Instagram Reels.
+Pipeline del canal **Abismo de Historias** (@abismodehistorias): historias de libros, videojuegos y mitos sin adaptación al cine, narradas con IA para TikTok, YouTube Shorts e Instagram Reels.
 
 - Plan general: https://claude.ai/artifact/AZQPCum9ZiJxjkhLzGh7so
 - Investigación: `Investigacion/canales-historias-ia/resumen.md`

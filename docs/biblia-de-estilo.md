@@ -4,7 +4,7 @@ Claude lee este archivo antes de escribir cada guion. Si una regla choca con lo 
 
 ## Identidad
 
-- **Canal:** Historias Sin Pantalla (pendiente que Diego confirme el nombre).
+- **Canal:** Abismo de Historias (@abismodehistorias en TikTok, YouTube e Instagram). Confirmado por Diego el 30-nov-2026.
 - **Promesa:** historias de libros, videojuegos y mitos que el cine nunca adaptó, contadas y explicadas en español de México.
 - **Narrador:** una sola voz, siempre la misma. Grave, calmada, con pausas antes de cada giro. Nunca grita.
 - **Tono:** serio, curioso, un poco inquietante. Cero memes, cero "¡no vas a creer!".

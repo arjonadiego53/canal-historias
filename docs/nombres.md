@@ -8,7 +8,7 @@ Diego prefiere el concepto Abismo. Libres en las 3 redes:
 
 | Nombre | @ | Nota |
 | --- | --- | --- |
-| **Abismo de Historias** (recomendado) | @abismodehistorias | Cubre libros, juegos y mitos; sirve de marca madre de la red |
+| **Abismo de Historias** (ELEGIDO 30-nov) | @abismodehistorias | Cubre libros, juegos y mitos; sirve de marca madre de la red |
 | Abismo de Lore | @abismodelore | Mejor si el canal se inclina a videojuegos |
 | Abismo Relatos | @abismo.relatos | El punto es fácil de olvidar al buscarlo |
 
