@@ -44,6 +44,9 @@ Claude lee este archivo antes de escribir cada guion. Si una regla choca con lo 
 - "En [año], [hecho imposible]."
 - "Eres [personaje] y [situación límite]."
 - "Este libro tiene [dato] y nadie se ha atrevido a llevarlo al cine."
+- "[Algo pequeño o cotidiano] [hace algo] casi tan [extremo] como [referencia enorme]." (Camarón pistola de @desarmadoyoutube: 2.7M vistas.) El dato tiene que ser medible y estar en la ficha verificada.
+
+En la descripción: 1 a 3 fuentes concretas y, si el video corrige un mito, una línea con ⚠️ que diga qué es falso.
 
 ## Cierre
 
