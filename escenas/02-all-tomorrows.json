@@ -1,0 +1,34 @@
+{
+  "id": "02-all-tomorrows",
+  "formato": "short",
+  "titulo": "¿Y si dentro de mil millones de años ya no fuéramos humanos?",
+  "estructura": "D",
+  "obra": "All Tomorrows (C. M. Kosemen, como Nemo Ramjet, 2006)",
+  "descripcion": "Un libro ilustrado imagina el futuro de la humanidad durante mil millones de años. Lo más perturbador no son las criaturas, es la pregunta que deja.\n\n¿Qué nos hace humanos?\n\n📖 Obra: All Tomorrows (C. M. Kosemen, 2006)",
+  "hashtags": ["#cienciaficcion", "#alltomorrows", "#evolucion", "#historias", "#parati"],
+  "personajes": {
+    "qu": "towering incomprehensible alien beings with elongated bodies, too many limbs and smooth masklike faces, surrounded by organic machinery",
+    "star_people": "tall slender humans with large dark eyes and pale skin in simple robes, aboard an organic starship"
+  },
+  "escenas": [
+    {"texto": "¿Qué te hace humano? ¿Tu cuerpo… o tu mente?", "imagen": "a human silhouette slowly dissolving into many strange shapes, cosmic background", "movimiento": "zoom_in", "clip_ia": true},
+    {"texto": "Hay un libro que responde con mil millones de años de historia. Se llama All Tomorrows.", "imagen": "an ancient illustrated tome open on a dark desk, glowing alien diagrams floating above it, no readable text", "movimiento": "zoom_out"},
+    {"texto": "Empieza cerca: los humanos colonizan Marte y se modifican a sí mismos para vivir allí.", "imagen": "a terraformed Mars with domes and thin blue sky, tall slender humans walking on red sand", "movimiento": "pan_right"},
+    {"texto": "De ahí nacen los Star People, una humanidad nueva que se esparce por la galaxia.", "imagen": "{star_people} looking out a window at a spiral galaxy, hopeful", "movimiento": "pan_left"},
+    {"texto": "Todo va bien… hasta que encuentran a los Qu.", "imagen": "{qu} emerging from a dark nebula, vast scale, dread", "movimiento": "zoom_in", "clip_ia": true},
+    {"texto": "Los Qu creen que su religión les ordena rehacer el universo. Y deciden rehacer también a la humanidad.", "imagen": "{qu} standing over operating tables made of living tissue, eerie green light", "movimiento": "pan_up"},
+    {"texto": "No nos exterminan. Hacen algo peor: nos convierten en otras especies, mundo por mundo, como si fuéramos su obra de arte.", "imagen": "a gallery of strange posthuman creatures in glass chambers, each different, surreal", "movimiento": "pan_right"},
+    {"texto": "Algunos quedan reducidos a criaturas sin inteligencia. Otros, apenas reconocibles.", "imagen": "a strange creature with vaguely human eyes in an alien swamp, melancholic", "movimiento": "zoom_in"},
+    {"texto": "Y cuando los Qu se van, esas criaturas siguen evolucionando solas, durante millones de años.", "imagen": "an alien planet at dawn with many bizarre species wandering, empty ruins of human cities", "movimiento": "zoom_out"},
+    {"texto": "Algunas vuelven a ser inteligentes. Construyen ciudades, hacen guerras, se olvidan de que alguna vez fueron humanos.", "imagen": "a city built by non-human creatures with faintly human features, strange architecture", "movimiento": "pan_left"},
+    {"texto": "Lo que hace único a este libro es que no tiene héroes. Nadie salva a la humanidad.", "imagen": "a lone posthuman figure on a cliff watching a dying red sun", "movimiento": "zoom_in", "analisis": true},
+    {"texto": "Su idea es incómoda: lo humano no está en la forma del cuerpo. Está en la capacidad de recordar quiénes fuimos.", "imagen": "a strange creature touching an ancient carving of a human hand on a stone wall", "movimiento": "zoom_in", "analisis": true},
+    {"texto": "Y cuando eso se olvida, la especie ya terminó… aunque siga viva.", "imagen": "a star field with faint fading silhouettes of humans dissolving into dust", "movimiento": "zoom_out", "analisis": true},
+    {"texto": "Si te cambiaran el cuerpo pero conservaras tus recuerdos… ¿seguirías siendo tú?", "imagen": "a mirror in a dark room reflecting an unrecognizable creature with human eyes", "movimiento": "zoom_in"}
+  ],
+  "verificar": [
+    "⚠ Revisar contra el libro: que los Star People nacen de los colonos de Marte y que los Qu actúan por un mandato religioso.",
+    "⚠ Confirmar que el libro abarca unos mil millones de años (el subtítulo original habla de 'a billion year chronicle').",
+    "No nombrar especies concretas hasta verificarlas; el guion habla de ellas en general a propósito."
+  ]
+}

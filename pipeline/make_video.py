@@ -1,0 +1,120 @@
+"""Genera un video completo a partir de un archivo de escenas.
+
+Uso:
+    python -m pipeline.make_video escenas/01-no-tengo-boca.json
+    TTS_PROVIDER=silent IMAGE_PROVIDER=placeholder python -m pipeline.make_video escenas/01-no-tengo-boca.json  # prueba sin gastar
+
+Salida en output/<id>/: video.mp4, portada.jpg, post.json (textos por red) y costo.json.
+"""
+import argparse
+import hashlib
+import json
+import shutil
+import textwrap
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from . import captions, images, render, tts
+from .config import ROOT, Config
+
+
+def expand(prompt: str, personajes: dict) -> str:
+    for k, v in personajes.items():
+        prompt = prompt.replace("{" + k + "}", v)
+    return prompt
+
+
+def cover(cfg: Config, img: Path, title: str, out: Path):
+    im = Image.open(img).convert("RGB").resize(cfg.size)
+    d = ImageDraw.Draw(im)
+    try:
+        f = ImageFont.truetype("DejaVuSans-Bold.ttf", 92 if cfg.formato == "short" else 72)
+    except OSError:
+        f = ImageFont.load_default()
+    text = "\n".join(textwrap.wrap(title.upper(), 16 if cfg.formato == "short" else 28))
+    w, h = cfg.size
+    d.multiline_text((w // 2, int(h * 0.42)), text, font=f, fill="white", anchor="mm", align="center",
+                     stroke_width=8, stroke_fill="black")
+    im.save(out, quality=92)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("escenas", type=Path)
+    ap.add_argument("--keep", action="store_true", help="no borrar archivos intermedios")
+    args = ap.parse_args()
+
+    spec = json.loads(args.escenas.read_text(encoding="utf-8"))
+    cfg = Config(formato=spec.get("formato", "short"))
+    vid = spec["id"]
+    outdir = ROOT / "output" / vid
+    work = outdir / "work"
+    work.mkdir(parents=True, exist_ok=True)
+
+    escenas = spec["escenas"]
+    textos = [e["texto"] for e in escenas]
+    prompts = [expand(e["imagen"], spec.get("personajes", {})) for e in escenas]
+    seed0 = int(hashlib.md5(vid.encode()).hexdigest()[:6], 16) % 100000
+
+    print(f"▶ {vid}: {len(escenas)} escenas · voz={cfg.tts} · imágenes={cfg.images}")
+    voces = tts.narrate(cfg, textos, work)
+    imgdir = outdir / "imagenes"
+    imgdir.mkdir(exist_ok=True)
+    imgs = images.make_images(cfg, prompts, imgdir)  # se guardan para no volver a pagarlas
+
+    clips = [None] * len(escenas)
+    n_clips = 0
+    if cfg.clips and cfg.images == "fal":
+        for i, e in enumerate(escenas):
+            if e.get("clip_ia") and n_clips < 2:
+                c = work / f"clip_{i:02d}.mp4"
+                if not c.exists():
+                    images.fal_clip(cfg, imgs[i], prompts[i], c)
+                clips[i] = c
+                n_clips += 1
+
+    # escenas de video con la duración de su narración + pausa
+    segs, all_words, t = [], [], 0.0
+    for i, ((audio, words, dur), img) in enumerate(zip(voces, imgs)):
+        seconds = dur + cfg.pause
+        seg = work / f"seg_{i:02d}.mp4"
+        render.scene_clip(cfg, img, seconds, escenas[i].get("movimiento", "zoom_in"), seg, clips[i])
+        segs.append(seg)
+        all_words += [{"w": w["w"], "start": t + w["start"], "end": t + w["end"]} for w in words]
+        t += seconds
+
+    render.concat(segs, work / "mudo.mp4", work)
+    render.voice_track(cfg, [v[0] for v in voces], work / "voz.wav", work)
+    captions.build_ass(cfg, all_words, work / "subs.ass")
+    render.final(cfg, work / "mudo.mp4", work / "voz.wav", work / "subs.ass", outdir / "video.mp4")
+    cover(cfg, imgs[0], spec["titulo"], outdir / "portada.jpg")
+
+    caption = f"{spec['titulo']}\n\n{spec['descripcion']}\n\n{' '.join(spec['hashtags'])}"
+    (outdir / "post.json").write_text(json.dumps({
+        "id": vid,
+        "titulo_youtube": spec["titulo"][:95] + " #shorts" if cfg.formato == "short" else spec["titulo"][:100],
+        "texto_tiktok": caption[:2200],
+        "texto_instagram": caption[:2200],
+        "descripcion_youtube": f"{spec['descripcion']}\n\n{' '.join(spec['hashtags'])}",
+        "duracion_s": round(t, 1),
+        "etiqueta_ia": True,
+        "verificar": spec.get("verificar", []),
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    chars = sum(len(x) for x in textos)
+    costo = {
+        "voz_usd": round(chars / 1000 * 0.08, 3) if cfg.tts == "elevenlabs" else 0,
+        "imagenes_usd": round(len(imgs) * images.PRICE_IMAGE.get(cfg.fal_image_model, 0.05), 3)
+        if cfg.images == "fal" else 0,
+        "clips_usd": round(n_clips * images.PRICE_CLIP, 2),
+    }
+    costo["total_usd"] = round(sum(costo.values()), 3)
+    (outdir / "costo.json").write_text(json.dumps(costo, indent=2))
+    if not args.keep:
+        shutil.rmtree(work)
+    print(f"✓ {outdir / 'video.mp4'} · {t:.1f} s · costo aprox US${costo['total_usd']}")
+
+
+if __name__ == "__main__":
+    main()

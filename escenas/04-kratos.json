@@ -1,0 +1,35 @@
+{
+  "id": "04-kratos",
+  "formato": "short",
+  "titulo": "Eres Kratos y acabas de matar a tu propia familia",
+  "estructura": "C",
+  "obra": "Saga God of War (Santa Monica Studio, 2005–2018)",
+  "descripcion": "Vive la historia de Kratos como si fueras él: el pacto, la tragedia y la venganza contra el Olimpo.\n\n¿Kratos merece perdón?\n\n🎮 Obra: saga God of War (Santa Monica Studio)",
+  "hashtags": ["#lore", "#godofwar", "#kratos", "#historias", "#parati"],
+  "personajes": {
+    "kratos": "a muscular bald ancient Greek warrior with ash-white skin and a thick red tattoo running from his head down his body, short dark beard, twin chained blades",
+    "kratos_humano": "a muscular bald ancient Spartan general with tanned skin, red cape and bronze armor, no tattoo",
+    "ares": "a towering god of war made of fire and black armor, burning beard"
+  },
+  "escenas": [
+    {"texto": "Eres el mejor general de Esparta. Y estás a punto de perder tu primera batalla.", "imagen": "{kratos_humano} on a battlefield surrounded by barbarian warriors, outnumbered, dusk", "movimiento": "zoom_in", "clip_ia": true},
+    {"texto": "Antes de morir, gritas un nombre: Ares. Y el dios de la guerra responde.", "imagen": "{ares} rising from flames above a battlefield, a kneeling warrior below", "movimiento": "pan_up"},
+    {"texto": "Te ofrece la victoria a cambio de tu vida entera. Aceptas.", "imagen": "two curved blades on long chains fused to a warrior's forearms, glowing embers", "movimiento": "zoom_in"},
+    {"texto": "Durante años arrasas pueblos en su nombre. Hasta una noche, en un templo.", "imagen": "a burning ancient Greek village at night, a lone warrior walking through smoke", "movimiento": "pan_right"},
+    {"texto": "Entras, matas a todos los que ves… y cuando el humo se va, reconoces dos cuerpos: tu esposa y tu hija.", "imagen": "inside a dark Greek temple, a warrior kneeling, two covered shapes on the floor, candles, grief, not graphic", "movimiento": "zoom_in"},
+    {"texto": "Ares lo planeó. Quería un arma sin nada que perder.", "imagen": "{ares} watching from shadows behind temple columns, satisfied", "movimiento": "zoom_out"},
+    {"texto": "Una sacerdotisa te maldice: las cenizas de tu familia se pegan a tu piel. Para siempre.", "imagen": "{kratos}, ash-white skin, kneeling as grey ash swirls around him, close up of his eyes", "movimiento": "zoom_in", "clip_ia": true},
+    {"texto": "Desde ese día te llaman el Fantasma de Esparta.", "imagen": "{kratos} standing alone on a cliff over a stormy Aegean sea", "movimiento": "pan_left"},
+    {"texto": "Matas a Ares. Te vuelves dios de la guerra. Y aun así las pesadillas no se van.", "imagen": "{kratos} sitting on a dark throne on Olympus, head down, empty", "movimiento": "zoom_out"},
+    {"texto": "Cuando Zeus te traiciona, destruyes el Olimpo entero. Uno por uno, a todos los dioses.", "imagen": "a ruined Mount Olympus, broken marble columns and fallen giant statues, storm clouds", "movimiento": "pan_right"},
+    {"texto": "Y al final, en lugar de quedarte con el poder, te clavas tu propia espada para darle esperanza al mundo.", "imagen": "{kratos} with a giant sword, blue light of hope rising from him into the sky, sacrifice", "movimiento": "pan_up"},
+    {"texto": "Pero no mueres. Despiertas años después, muy lejos, en el norte. Con un hijo… al que tienes miedo de convertir en ti.", "imagen": "an older bearded {kratos} in furs walking through a snowy Nordic forest beside a young boy with a bow", "movimiento": "zoom_out"},
+    {"texto": "Ese es el verdadero tema de God of War: no la venganza, sino si un monstruo puede aprender a ser padre.", "imagen": "a large scarred hand resting on a child's shoulder, snow falling, warm firelight", "movimiento": "zoom_in", "analisis": true},
+    {"texto": "La saga tardó trece años en atreverse a decirlo: la rabia que heredas no tiene que ser la que dejas.", "imagen": "a father and son silhouetted on a mountain at dawn over a frozen sea", "movimiento": "pan_right", "analisis": true},
+    {"texto": "¿Tú crees que Kratos merece perdón?", "imagen": "{kratos}, close portrait, red tattoo, eyes looking at the viewer, snow", "movimiento": "zoom_in"}
+  ],
+  "verificar": [
+    "Trece años: del primer juego (2005) al God of War de 2018.",
+    "No mostrar el diseño oficial: el personaje se describe por rasgos, nunca se pide 'Kratos' al generador de imágenes."
+  ]
+}

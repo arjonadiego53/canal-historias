@@ -1,0 +1,82 @@
+name: Renderizar video
+
+# Se dispara cuando Claude sube un archivo de escenas nuevo o cambiado, o a mano desde la pestaña Actions.
+on:
+  push:
+    branches: [main]
+    paths: ["escenas/**.json"]
+  workflow_dispatch:
+    inputs:
+      escenas:
+        description: "Archivo de escenas (ej. escenas/01-no-tengo-boca.json)"
+        required: true
+      prueba:
+        description: "Prueba sin gastar (voz silenciosa e imágenes de muestra)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # para publicar el video como release (URL pública que Metricool puede leer)
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+      STYLE: ${{ vars.STYLE || 'oleo' }}
+      AI_CLIPS: ${{ vars.AI_CLIPS || '0' }}
+      MAX_COST_USD: ${{ vars.MAX_COST_USD || '3' }}
+      TTS_PROVIDER: ${{ inputs.prueba && 'silent' || vars.TTS_PROVIDER || 'elevenlabs' }}
+      IMAGE_PROVIDER: ${{ inputs.prueba && 'placeholder' || 'fal' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Instalar FFmpeg y fuentes
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Elegir archivos de escenas
+        id: files
+        run: |
+          if [ -n "${{ inputs.escenas }}" ]; then
+            echo "list=${{ inputs.escenas }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "list=$(git diff --name-only HEAD~1 HEAD -- 'escenas/*.json' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Renderizar
+        run: |
+          for f in ${{ steps.files.outputs.list }}; do
+            [ -f "$f" ] && python -m pipeline.make_video "$f"
+          done
+
+      - name: Publicar como release
+        run: |
+          for d in output/*/; do
+            id=$(basename "$d")
+            tag="video-$id"
+            gh release delete "$tag" -y --cleanup-tag 2>/dev/null || true
+            gh release create "$tag" "$d/video.mp4" "$d/portada.jpg" "$d/post.json" "$d/costo.json" \
+              --title "$id" --notes "Video listo para revisión. Ver post.json para los textos." --prerelease
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videos
+          path: output/
+          retention-days: 7
