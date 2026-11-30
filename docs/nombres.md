@@ -2,7 +2,19 @@
 
 Revisado el 29 nov 2026 (6:45 p.m. hora CDMX). "Libre" = la página del perfil no existe. Una cuenta desactivada puede seguir ocupando el nombre, así que confírmalo al registrarte.
 
-## Libres en las 3 redes (YouTube, TikTok, Instagram)
+## Tanda "Abismo" (revisado el 30 nov 2026, 11:10 a.m. hora CDMX)
+
+Diego prefiere el concepto Abismo. Libres en las 3 redes:
+
+| Nombre | @ | Nota |
+| --- | --- | --- |
+| **Abismo de Historias** (recomendado) | @abismodehistorias | Cubre libros, juegos y mitos; sirve de marca madre de la red |
+| Abismo de Lore | @abismodelore | Mejor si el canal se inclina a videojuegos |
+| Abismo Relatos | @abismo.relatos | El punto es fácil de olvidar al buscarlo |
+
+Ocupados: abismoderelatos (YouTube), abismorelatos (YouTube), abismohistorias (YouTube), abismonarrado (YouTube), abismo (YouTube), abismodecuentos (Instagram).
+
+## Primera tanda: libres en las 3 redes (YouTube, TikTok, Instagram)
 
 | Nombre | @ | Por qué funciona |
 | --- | --- | --- |
