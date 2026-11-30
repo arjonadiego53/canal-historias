@@ -14,6 +14,11 @@ on:
         description: "Prueba sin gastar (voz silenciosa e imágenes de muestra)"
         type: boolean
         default: false
+      imagenes:
+        description: "Imágenes: fal (reales, cuestan) o placeholder (de muestra, gratis)"
+        type: choice
+        options: [fal, placeholder]
+        default: fal
 
 permissions:
   contents: write   # para publicar el video como release (URL pública que Metricool puede leer)
@@ -34,7 +39,7 @@ jobs:
       AI_CLIPS: ${{ vars.AI_CLIPS || '0' }}
       MAX_COST_USD: ${{ vars.MAX_COST_USD || '3' }}
       TTS_PROVIDER: ${{ inputs.prueba && 'silent' || vars.TTS_PROVIDER || 'elevenlabs' }}
-      IMAGE_PROVIDER: ${{ inputs.prueba && 'placeholder' || 'fal' }}
+      IMAGE_PROVIDER: ${{ inputs.prueba && 'placeholder' || inputs.imagenes || 'fal' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
