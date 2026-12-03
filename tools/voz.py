@@ -67,7 +67,7 @@ def leer_guion(texto, con_caps=False):
 
 
 # Silencio (ms) después de cada frase según cómo termina: da tiempo al suspenso.
-PAUSAS = {"…": 650, "?": 600, "!": 500, ".": 420, ":": 300}
+PAUSAS = {"…": 550, "?": 500, "!": 420, ".": 330, ":": 250}
 
 
 def segmentar(texto, escenas, caps):
@@ -320,7 +320,7 @@ def prueba():
     t2, esc2, cap2 = leer_guion("[ESCENA 1]\nEsto pasa… y luego? Sí.\n[ESCENA 2 | cap 1 · Algo]\nFin.", con_caps=True)
     segs = segmentar(t2, esc2, cap2)
     assert [t2[a:b] for a, b, _ in segs] == ["Esto pasa… y luego? Sí.", "Fin."], segs
-    assert [p for *_, p in segs] == [420 + 100 + 300, 0], segs
+    assert [p for *_, p in segs] == [330 + 100 + 300, 0], segs
     tono = array.array("h", [0] * HZ + [3000, -3000] * (HZ // 2) + [0] * HZ).tobytes()
     rec, ini = recortar_silencio(tono)
     assert abs(ini - (1 - 0.04)) < 0.01 and abs(len(rec) / (2 * HZ) - (1 + 0.04 + 0.08)) < 0.01, (ini, len(rec))
