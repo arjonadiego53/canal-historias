@@ -39,7 +39,7 @@ class Config:
     # Ritmo de narración. Referencia (2-dic): ~3.2 palabras/s en TikTok. ElevenLabs acepta speed 0.7–1.2;
     # lo demás se acelera con atempo de FFmpeg (no cambia el tono de la voz).
     voice_speed: float = float(os.getenv("VOICE_SPEED", "1.15"))
-    tempo: float = float(os.getenv("TEMPO", "1.3"))
+    tempo: float = float(os.getenv("TEMPO", "1.1"))   # depende de la voz: con la voz de Diego (2-dic) 1.1 ≈ 3.2 palabras/s
     music_volume: float = float(os.getenv("MUSIC_VOLUME", "0.5"))  # música ~6-7 dB debajo de la voz, como la referencia
     max_cost_usd: float = float(os.getenv("MAX_COST_USD", "3"))   # tope de gasto por video
     font: str = os.getenv("CAPTION_FONT", "DejaVu Sans")
