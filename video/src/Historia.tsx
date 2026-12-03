@@ -10,14 +10,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {loadFont} from '@remotion/fonts';
 import type {Escena, Palabra, VideoProps} from './types';
+import './fuentes';
 
-// Fuentes incluidas en public/fonts (licencia OFL), para no depender de internet al renderizar.
 const anton = 'Anton';
 const inter = 'InterXB';
-loadFont({family: anton, url: staticFile('fonts/Anton.woff2')});
-loadFont({family: inter, url: staticFile('fonts/Inter-ExtraBold.woff2'), weight: '800'});
 
 const AMARILLO = '#FFD400';
 const FUNDIDO = 8; // cuadros de fundido entre escenas

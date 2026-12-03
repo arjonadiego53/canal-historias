@@ -58,6 +58,15 @@ def render_ffmpeg(cfg, escenas, voces, imgs, clips, outdir, work) -> float:
     render.final(cfg, work / "mudo.mp4", work / "voz.wav", work / "subs.ass", outdir / "video.mp4")
     return t
 
+def cargar_dibujo(valor):
+    """El dibujo puede venir dentro del JSON o como ruta a un .svg (ej. dibujos/01-no-tengo-boca/00.svg)."""
+    if not valor:
+        return None
+    if valor.strip().endswith(".svg") and not valor.lstrip().startswith("<"):
+        return (ROOT / valor).read_text(encoding="utf-8")
+    return valor
+
+
 def render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work) -> float:
     """Arma props.json y deja que Remotion (carpeta video/) haga el montaje."""
     vid = spec["id"]
@@ -76,28 +85,39 @@ def render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work) -> flo
                     "-b:a", "160k", str(pub / "musica.mp3")])
         musica = f"{vid}/musica.mp3"
     props_escenas, palabras, t = [], [], 0.0
+    animado = spec.get("_visual") == "animado"
     for i, ((audio, words, dur), img) in enumerate(zip(voces, imgs)):
         seconds = dur + cfg.pause
-        dst = pub / f"img_{i:02d}{img.suffix}"
-        shutil.copy(img, dst)
+        imagen = None
+        if img is not None:
+            dst = pub / f"img_{i:02d}{img.suffix}"
+            shutil.copy(img, dst)
+            imagen = f"{vid}/{dst.name}"
         clip = None
         if clips[i] and clips[i].exists():
             shutil.copy(clips[i], pub / f"clip_{i:02d}.mp4")
             clip = f"{vid}/clip_{i:02d}.mp4"
-        props_escenas.append({"imagen": f"{vid}/{dst.name}", "clip": clip, "inicio": round(t, 3),
-                              "duracion": round(seconds, 3), "movimiento": escenas[i].get("movimiento", "zoom_in")})
+        props_escenas.append({"imagen": imagen, "clip": clip, "inicio": round(t, 3),
+                              "duracion": round(seconds, 3), "movimiento": escenas[i].get("movimiento", "zoom_in"),
+                              "dibujo": cargar_dibujo(escenas[i].get("dibujo")),
+                              "titulo": escenas[i].get("titulo"), "seccion": escenas[i].get("seccion")})
         palabras += [{"w": w["w"], "start": round(t + w["start"], 3), "end": round(t + w["end"], 3)} for w in words]
         t += seconds
     props = {"titulo": spec["titulo"], "gancho": spec.get("gancho", spec["titulo"]), "formato": cfg.formato,
+             "visual": "animado" if animado else "imagenes",
              "audio": f"{vid}/voz.wav", "musica": musica, "musicaVolumen": cfg.music_volume, "escenas": props_escenas, "palabras": palabras,
              "duracion": round(t + 0.5, 2)}
     props_file = work / "props.json"
     props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "Short" if cfg.formato == "short" else "Largo",
-           str((outdir / "video.mp4").resolve()), f"--props={props_file.resolve()}", "--log=error"]
+    comp = "Animado" if animado else ("Short" if cfg.formato == "short" else "Largo")
+    extra = [f"--props={props_file.resolve()}", "--log=error"]
     if os.getenv("REMOTION_BROWSER"):
-        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER']}")
-    subprocess.run(cmd, check=True, cwd=ROOT / "video")
+        extra.append(f"--browser-executable={os.environ['REMOTION_BROWSER']}")
+    subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str((outdir / "video.mp4").resolve())] + extra,
+                   check=True, cwd=ROOT / "video")
+    if animado:  # la portada es un cuadro del propio video (titular + primer dibujo)
+        subprocess.run(["npx", "remotion", "still", "src/index.ts", comp, str((outdir / "portada.jpg").resolve()),
+                        "--frame=50", "--image-format=jpeg"] + extra, check=True, cwd=ROOT / "video")
     shutil.rmtree(pub)
     return t
 
@@ -123,14 +143,21 @@ def main():
 
     escenas = spec["escenas"]
     textos = [e["texto"] for e in escenas]
-    prompts = [expand(e["imagen"], spec.get("personajes", {})) for e in escenas]
+    prompts = [expand(e.get("imagen", ""), spec.get("personajes", {})) for e in escenas]
     seed0 = int(hashlib.md5(vid.encode()).hexdigest()[:6], 16) % 100000
 
-    print(f"▶ {vid}: {len(escenas)} escenas · voz={cfg.tts} · imágenes={cfg.images}")
+    print(f"▶ {vid}: {len(escenas)} escenas · voz={cfg.tts} · visual={spec.get('visual') or cuenta.get('visual', 'imagenes')} · imágenes={cfg.images}")
     voces = tts.narrate(cfg, textos, work)
-    imgdir = ROOT / "cache" / "imagenes" / vid   # GitHub la guarda entre corridas (actions/cache)
-    imgdir.mkdir(parents=True, exist_ok=True)
-    imgs = images.make_images(cfg, prompts, imgdir)  # se guardan para no volver a pagarlas
+    visual = spec.get("visual") or cuenta.get("visual", "imagenes")
+    spec["_visual"] = visual
+    if visual == "animado":
+        # todo se dibuja con código en Remotion: no se generan imágenes ni se gasta cuota
+        cfg.images, cfg.clips, cfg.renderer = "ninguna", False, "remotion"
+        imgs = [None] * len(escenas)
+    else:
+        imgdir = ROOT / "cache" / "imagenes" / vid   # GitHub la guarda entre corridas (actions/cache)
+        imgdir.mkdir(parents=True, exist_ok=True)
+        imgs = images.make_images(cfg, prompts, imgdir)  # se guardan para no volver a pagarlas
 
     clips = [None] * len(escenas)
     n_clips = 0
@@ -147,7 +174,8 @@ def main():
         t = render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work)
     else:
         t = render_ffmpeg(cfg, escenas, voces, imgs, clips, outdir, work)
-    cover(cfg, imgs[0], spec["titulo"], outdir / "portada.jpg")
+    if imgs[0] is not None:
+        cover(cfg, imgs[0], spec["titulo"], outdir / "portada.jpg")
 
     caption = f"{spec['titulo']}\n\n{spec['descripcion']}\n\n{' '.join(spec['hashtags'])}"
     (outdir / "post.json").write_text(json.dumps({

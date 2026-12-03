@@ -1,5 +1,6 @@
 import {Composition} from 'remotion';
 import {Historia} from './Historia';
+import {Animado} from './Animado';
 import type {VideoProps} from './types';
 
 const FPS = 30;
@@ -32,5 +33,17 @@ export const RemotionRoot: React.FC = () => (
         })}
       />
     ))}
+    <Composition
+      id="Animado"
+      component={Animado}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={FPS * 5}
+      defaultProps={{...ejemplo, visual: 'animado' as const}}
+      calculateMetadata={({props}) => ({
+        durationInFrames: Math.max(1, Math.ceil(props.duracion * FPS)),
+      })}
+    />
   </>
 );

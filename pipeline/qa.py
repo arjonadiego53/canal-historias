@@ -67,6 +67,26 @@ def revisar(path: Path) -> dict:
             if re.search(w, txt):
                 avisos.append(f"Escena {i}: \"{w}\" (de España) no va con el español de México del canal.")
 
+    cuenta_cfg = cuentas().get(spec.get("cuenta", "historias"), {})
+    if (spec.get("visual") or cuenta_cfg.get("visual")) == "animado":
+        import xml.etree.ElementTree as ET
+        for i, e in enumerate(escenas, 1):
+            d = e.get("dibujo")
+            if not d:
+                bloqueos.append(f"Escena {i}: formato animado sin \"dibujo\" (SVG).")
+                continue
+            try:
+                txt = (ROOT / d).read_text(encoding="utf-8") if d.strip().endswith(".svg") and not d.lstrip().startswith("<") else d
+                raiz = ET.fromstring(txt)
+                if "1080" not in (raiz.get("viewBox") or ""):
+                    avisos.append(f"Escena {i}: el SVG debería usar viewBox=\"0 0 1080 1080\".")
+                if not raiz.findall(".//*[@data-a]"):
+                    avisos.append(f"Escena {i}: el dibujo no tiene nada animado (data-a).")
+            except FileNotFoundError:
+                bloqueos.append(f"Escena {i}: no existe el archivo {d}.")
+            except ET.ParseError as err:
+                bloqueos.append(f"Escena {i}: el SVG está mal formado ({err}).")
+
     pendientes = [v for v in spec.get("verificar", []) if "⚠" in v]
     if pendientes:
         bloqueos.append(f"{len(pendientes)} dato(s) con ⚠ sin confirmar en \"verificar\".")
