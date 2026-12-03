@@ -128,8 +128,8 @@ def main():
 
     print(f"▶ {vid}: {len(escenas)} escenas · voz={cfg.tts} · imágenes={cfg.images}")
     voces = tts.narrate(cfg, textos, work)
-    imgdir = outdir / "imagenes"
-    imgdir.mkdir(exist_ok=True)
+    imgdir = ROOT / "cache" / "imagenes" / vid   # GitHub la guarda entre corridas (actions/cache)
+    imgdir.mkdir(parents=True, exist_ok=True)
     imgs = images.make_images(cfg, prompts, imgdir)  # se guardan para no volver a pagarlas
 
     clips = [None] * len(escenas)

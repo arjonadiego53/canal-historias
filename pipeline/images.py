@@ -1,5 +1,6 @@
 """Imágenes por escena (fal.ai o Cloudflare Workers AI gratis) y clips de video IA opcionales."""
 import base64
+import hashlib
 import json
 import textwrap
 import time
@@ -138,7 +139,9 @@ def make_images(cfg: Config, prompts: list[str], workdir: Path) -> list[Path]:
         raise RuntimeError(f"Costo estimado US${cost:.2f} supera el tope US${cfg.max_cost_usd}")
     paths = []
     for i, p in enumerate(prompts):
-        out = workdir / f"img_{i:02d}.png"
+        # el nombre depende del prompt, estilo y proveedor: si cambia el prompt, se vuelve a generar
+        h = hashlib.md5(f"{cfg.images}|{cfg.style_suffix}|{p}".encode()).hexdigest()[:8]
+        out = workdir / f"img_{i:02d}_{h}.png"
         if not out.exists():
             intentos = [p, suavizar(p), "dark cinematic atmosphere, mysterious empty place, dramatic red light, fog"]
             for n, prompt in enumerate(intentos):

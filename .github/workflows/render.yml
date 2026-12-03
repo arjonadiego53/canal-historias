@@ -87,11 +87,26 @@ jobs:
           done
           echo "list=$ok" >> "$GITHUB_OUTPUT"
 
+      # Las imágenes generadas se guardan entre corridas: re-renderizar no gasta la cuota diaria
+      - name: Recuperar imágenes ya generadas
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/imagenes
+          key: imagenes-${{ github.run_id }}
+          restore-keys: imagenes-
+
       - name: Renderizar
         run: |
           for f in ${{ steps.qa.outputs.list }}; do
             python -m pipeline.make_video "$f"
           done
+
+      - name: Guardar imágenes generadas (aunque el render falle)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache/imagenes
+          key: imagenes-${{ github.run_id }}
 
       - name: Publicar como release
         run: |
