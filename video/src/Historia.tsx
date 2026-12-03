@@ -160,7 +160,7 @@ const Progreso: React.FC = () => {
 
 export const Historia: React.FC<VideoProps> = (props) => {
   const {fps, durationInFrames} = useVideoConfig();
-  const volMusica = props.musicaVolumen ?? 0.3;
+  const volMusica = props.musicaVolumen ?? 0.5;
   const short = props.formato === 'short';
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>

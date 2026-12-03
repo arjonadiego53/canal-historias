@@ -40,7 +40,7 @@ class Config:
     # lo demás se acelera con atempo de FFmpeg (no cambia el tono de la voz).
     voice_speed: float = float(os.getenv("VOICE_SPEED", "1.15"))
     tempo: float = float(os.getenv("TEMPO", "1.3"))
-    music_volume: float = float(os.getenv("MUSIC_VOLUME", "0.3"))  # música ~10 dB debajo de la voz
+    music_volume: float = float(os.getenv("MUSIC_VOLUME", "0.5"))  # música ~6-7 dB debajo de la voz, como la referencia
     max_cost_usd: float = float(os.getenv("MAX_COST_USD", "3"))   # tope de gasto por video
     font: str = os.getenv("CAPTION_FONT", "DejaVu Sans")
     music_dir: Path = field(default_factory=lambda: ROOT / "assets" / "music")
