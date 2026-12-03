@@ -22,7 +22,9 @@ import json
 import os
 import re
 import sys
+import io
 import urllib.error
+import wave
 import urllib.request
 from pathlib import Path
 
@@ -41,14 +43,16 @@ def leer_env():
     return {**env, **{k: v for k, v in os.environ.items() if k.startswith("ELEVENLABS_") or k == "VOICE_SPEED"}}
 
 
-def leer_guion(texto):
-    """Devuelve (texto_limpio, [(n_escena, offset_caracter)])."""
-    partes, escenas, largo = [], [], 0
+def leer_guion(texto, con_caps=False):
+    """Devuelve (texto_limpio, [(n_escena, offset_caracter)]) y, con con_caps, el set de escenas que abren capítulo."""
+    partes, escenas, largo, caps = [], [], 0, set()
     for linea in texto.splitlines():
         s = linea.strip()
         m = MARCA.match(s)
         if m:
             escenas.append((int(m.group(1)), largo + (1 if partes else 0)))
+            if re.search(r"\|\s*cap\b", s, re.I):
+                caps.add(int(m.group(1)))
             continue
         if not s or s.startswith("#") or s.startswith(">"):
             continue
@@ -58,7 +62,33 @@ def leer_guion(texto):
         largo += len(s)
     limpio = " ".join(partes)
     assert len(limpio) == largo
-    return limpio, escenas
+    return (limpio, escenas, caps) if con_caps else (limpio, escenas)
+
+
+# Silencio (ms) después de cada frase según cómo termina: da tiempo al suspenso.
+PAUSAS = {"…": 650, "?": 550, "!": 450, ".": 320, ":": 250}
+
+
+def segmentar(texto, escenas, caps):
+    """Corta el texto en frases (después de . … ? ! : o al empezar escena). Devuelve [(ini, fin, pausa_ms)]."""
+    cortes = {0, len(texto)}
+    for m in re.finditer(r"(\.\.\.|[.…?!:])\s", texto):
+        cortes.add(m.end())
+    inicio_escena = {off: n for n, off in escenas}
+    cortes |= set(inicio_escena) - {0}
+    puntos = sorted(cortes)
+    segs = []
+    for a, b in zip(puntos, puntos[1:]):
+        trozo = texto[a:b].rstrip()
+        if not trozo:
+            continue
+        fin = a + len(trozo)
+        ult = "…" if trozo.endswith("...") else trozo[-1]
+        pausa = PAUSAS.get(ult, 200)
+        if b in inicio_escena:
+            pausa += 120 + (350 if inicio_escena[b] in caps else 0)
+        segs.append((a, fin, pausa if b < len(texto) else 0))
+    return segs
 
 
 def palabras_desde_caracteres(chars, inicios, finales):
@@ -112,21 +142,60 @@ def pedir(url, clave, datos=None):
         sys.exit(f"ElevenLabs respondió {e.code}: {e.read().decode(errors='ignore')[:400]}")
 
 
-def voz_elevenlabs(texto, env):
+HZ = 24000  # pcm_24000: disponible en todos los planes de pago
+
+
+def voz_elevenlabs(texto, env, segmentos):
+    """Genera frase por frase (con el texto de antes y después para que la entonación fluya)
+    y mete silencios reales entre frases. Devuelve WAV."""
     clave = env.get("ELEVENLABS_API_KEY")
     if not clave:
-        sys.exit("Falta ELEVENLABS_API_KEY en .env (copia .env.ejemplo a .env y pega tu clave).")
+        sys.exit("Falta ELEVENLABS_API_KEY (en .env, o usa scripts/voz_github.py).")
     voz = env.get("ELEVENLABS_VOICE_ID") or "pNInz6obpgDQGcFmaJgB"
-    datos = {
-        "text": texto,
-        "model_id": env.get("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
-        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True,
-                           "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.0"))))},
+    ajustes = {
+        # Menos estabilidad y más estilo = narración más viva y con emoción.
+        "stability": float(env.get("VOICE_STABILITY", "0.32")),
+        "similarity_boost": 0.85,
+        "style": float(env.get("VOICE_STYLE", "0.4")),
+        "use_speaker_boost": True,
+        "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.05")))),
     }
-    r = pedir(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128", clave, datos)
-    al = r["alignment"]
-    palabras, mapa = palabras_desde_caracteres(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"])
-    return base64.b64decode(r["audio_base64"]), palabras, mapa, al["characters"]
+    pcm = bytearray()
+    ini_t, fin_t = [None] * len(texto), [None] * len(texto)
+    t = 0.0
+    for a, b, pausa in segmentos:
+        datos = {
+            "text": texto[a:b],
+            "model_id": env.get("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
+            "voice_settings": ajustes,
+            "previous_text": texto[max(0, a - 400):a],
+            "next_text": texto[b:b + 400],
+        }
+        r = pedir(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=pcm_{HZ}", clave, datos)
+        trozo = base64.b64decode(r["audio_base64"])
+        al = r["alignment"]
+        n = min(b - a, len(al["characters"]))
+        for k in range(n):
+            ini_t[a + k] = t + al["character_start_times_seconds"][k]
+            fin_t[a + k] = t + al["character_end_times_seconds"][k]
+        pcm += trozo
+        t += len(trozo) / (2 * HZ)
+        silencio = int(HZ * pausa / 1000)
+        pcm += b"\x00\x00" * silencio
+        t += silencio / HZ
+    ultimo = 0.0  # espacios entre frases (y algún carácter sin tiempo) toman el último tiempo conocido
+    for i in range(len(texto)):
+        if ini_t[i] is None:
+            ini_t[i] = fin_t[i] = ultimo
+        ultimo = fin_t[i]
+    palabras, mapa = palabras_desde_caracteres(list(texto), ini_t, fin_t)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(HZ)
+        w.writeframes(bytes(pcm))
+    return buf.getvalue(), palabras, mapa, t
 
 
 def voz_edge(texto, voz, velocidad=1.0):
@@ -167,20 +236,26 @@ def generar(slug, motor, voz_edge_nombre):
     guion = carpeta / "guion.md"
     if not guion.exists():
         sys.exit(f"No existe {guion}")
-    texto, escenas = leer_guion(guion.read_text(encoding="utf-8"))
+    texto, escenas, caps = leer_guion(guion.read_text(encoding="utf-8"), con_caps=True)
     if not escenas:
         escenas = [(1, 0)]
     print(f"{len(texto)} caracteres, {len(texto.split())} palabras, {len(escenas)} escenas. Motor: {motor}")
     if motor == "elevenlabs":
-        audio, palabras, mapa, _ = voz_elevenlabs(texto, leer_env())
+        segs = segmentar(texto, escenas, caps)
+        print(f"{len(segs)} frases con pausas")
+        audio, palabras, mapa, dur = voz_elevenlabs(texto, leer_env(), segs)
+        archivo = "voz.wav"
     else:
         audio, palabras, mapa, _ = voz_edge(texto, voz_edge_nombre, float(leer_env().get("VOICE_SPEED", "1.08")))
-    (carpeta / "voz.mp3").write_bytes(audio)
-    caps = a_captions(palabras)
-    (carpeta / "palabras.json").write_text(json.dumps(caps, ensure_ascii=False, indent=1), encoding="utf-8")
-    tiempos = {"duracionMs": caps[-1]["endMs"] + 900, "motor": motor, "escenas": tiempos_escenas(escenas, mapa, palabras)}
+        archivo = "voz.mp3"
+    for viejo in ("voz.wav", "voz.mp3"):
+        (carpeta / viejo).unlink(missing_ok=True)
+    (carpeta / archivo).write_bytes(audio)
+    caps_ = a_captions(palabras)
+    (carpeta / "palabras.json").write_text(json.dumps(caps_, ensure_ascii=False, indent=1), encoding="utf-8")
+    tiempos = {"duracionMs": caps_[-1]["endMs"] + 900, "motor": motor, "audio": archivo, "escenas": tiempos_escenas(escenas, mapa, palabras)}
     (carpeta / "tiempos.json").write_text(json.dumps(tiempos, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Listo: voz.mp3 ({tiempos['duracionMs'] / 1000:.1f} s), {len(caps)} palabras.")
+    print(f"Listo: {archivo} ({tiempos['duracionMs'] / 1000:.1f} s), {len(caps_)} palabras.")
     for e in tiempos["escenas"]:
         print(f"  escena {e['n']}: {e['inicioMs'] / 1000:.2f} s")
 
@@ -210,6 +285,10 @@ def prueba():
     assert tiempos_escenas(esc, mapa, pal) == [{"n": 1, "inicioMs": 0}, {"n": 2, "inicioMs": 1200}]
     caps = a_captions(pal)
     assert caps[1]["text"] == " mundo." and caps[0]["text"] == "Hola"
+    t2, esc2, cap2 = leer_guion("[ESCENA 1]\nEsto pasa… y luego? Sí.\n[ESCENA 2 | cap 1 · Algo]\nFin.", con_caps=True)
+    segs = segmentar(t2, esc2, cap2)
+    assert [t2[a:b] for a, b, _ in segs] == ["Esto pasa…", "y luego?", "Sí.", "Fin."], segs
+    assert [p for *_, p in segs] == [650, 550, 320 + 120 + 350, 0], segs
     print("Autoprueba OK")
 
 

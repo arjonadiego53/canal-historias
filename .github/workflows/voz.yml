@@ -1,6 +1,6 @@
 # Genera la voz de un episodio del motor de videos (C:\videos\por-dentro) con la clave de ElevenLabs
 # guardada en los Secrets de este repo. Entrada: guion.md en base64. Salida: artefacto con
-# voz.mp3, palabras.json y tiempos.json (se descarga con `gh run download`).
+# voz.wav, palabras.json y tiempos.json (se descarga con `gh run download`).
 name: voz
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
         required: true
       velocidad:
         description: "VOICE_SPEED de ElevenLabs (0.7–1.2)"
-        default: "1.15"
+        default: "1.05"
 jobs:
   voz:
     runs-on: ubuntu-latest
@@ -39,6 +39,7 @@ jobs:
         with:
           name: voz-${{ inputs.slug }}
           path: |
+            public/episodios/${{ inputs.slug }}/voz.wav
             public/episodios/${{ inputs.slug }}/voz.mp3
             public/episodios/${{ inputs.slug }}/palabras.json
             public/episodios/${{ inputs.slug }}/tiempos.json
