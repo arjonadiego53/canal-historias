@@ -15,10 +15,10 @@ on:
         type: boolean
         default: false
       imagenes:
-        description: "Imágenes: fal (reales, cuestan) o placeholder (de muestra, gratis)"
+        description: "Imágenes: fal (de pago), cloudflare (gratis) o placeholder (de muestra). Predeterminado = variable IMAGE_PROVIDER"
         type: choice
-        options: [fal, placeholder]
-        default: fal
+        options: [predeterminado, fal, cloudflare, placeholder]
+        default: predeterminado
 
 permissions:
   contents: write   # para publicar el video como release (URL pública que Metricool puede leer)
@@ -39,7 +39,10 @@ jobs:
       AI_CLIPS: ${{ vars.AI_CLIPS || '0' }}
       MAX_COST_USD: ${{ vars.MAX_COST_USD || '3' }}
       TTS_PROVIDER: ${{ inputs.prueba && 'silent' || vars.TTS_PROVIDER || 'elevenlabs' }}
-      IMAGE_PROVIDER: ${{ inputs.prueba && 'placeholder' || inputs.imagenes || 'fal' }}
+      IMAGE_PROVIDER: ${{ inputs.prueba && 'placeholder' || (inputs.imagenes != '' && inputs.imagenes != 'predeterminado' && inputs.imagenes) || vars.IMAGE_PROVIDER || 'cloudflare' }}
+      RENDERER: ${{ vars.RENDERER || 'remotion' }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +57,16 @@ jobs:
           python-version: "3.12"
 
       - run: pip install -r requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Instalar Remotion
+        working-directory: video
+        run: npm ci && npx remotion browser ensure
 
       - name: Elegir archivos de escenas
         id: files

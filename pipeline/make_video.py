@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import textwrap
 from pathlib import Path
 
@@ -38,6 +39,65 @@ def cover(cfg: Config, img: Path, title: str, out: Path):
     d.multiline_text((w // 2, int(h * 0.42)), text, font=f, fill="white", anchor="mm", align="center",
                      stroke_width=8, stroke_fill="black")
     im.save(out, quality=92)
+
+
+def render_ffmpeg(cfg, escenas, voces, imgs, clips, outdir, work) -> float:
+    # escenas de video con la duración de su narración + pausa
+    segs, all_words, t = [], [], 0.0
+    for i, ((audio, words, dur), img) in enumerate(zip(voces, imgs)):
+        seconds = dur + cfg.pause
+        seg = work / f"seg_{i:02d}.mp4"
+        render.scene_clip(cfg, img, seconds, escenas[i].get("movimiento", "zoom_in"), seg, clips[i])
+        segs.append(seg)
+        all_words += [{"w": w["w"], "start": t + w["start"], "end": t + w["end"]} for w in words]
+        t += seconds
+
+    render.concat(segs, work / "mudo.mp4", work)
+    render.voice_track(cfg, [v[0] for v in voces], work / "voz.wav", work)
+    captions.build_ass(cfg, all_words, work / "subs.ass")
+    render.final(cfg, work / "mudo.mp4", work / "voz.wav", work / "subs.ass", outdir / "video.mp4")
+    return t
+
+def render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work) -> float:
+    """Arma props.json y deja que Remotion (carpeta video/) haga el montaje."""
+    vid = spec["id"]
+    pub = ROOT / "video" / "public" / vid
+    if pub.exists():
+        shutil.rmtree(pub)
+    pub.mkdir(parents=True)
+    render.voice_track(cfg, [v[0] for v in voces], work / "voz.wav", work)
+    render.run(["-i", str(work / "voz.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", str(pub / "voz.wav")])
+    musicas = sorted(cfg.music_dir.glob("*.mp3")) if cfg.music_dir.exists() else []
+    musica = None
+    if musicas:
+        import random
+        shutil.copy(random.choice(musicas), pub / "musica.mp3")
+        musica = f"{vid}/musica.mp3"
+    props_escenas, palabras, t = [], [], 0.0
+    for i, ((audio, words, dur), img) in enumerate(zip(voces, imgs)):
+        seconds = dur + cfg.pause
+        dst = pub / f"img_{i:02d}{img.suffix}"
+        shutil.copy(img, dst)
+        clip = None
+        if clips[i] and clips[i].exists():
+            shutil.copy(clips[i], pub / f"clip_{i:02d}.mp4")
+            clip = f"{vid}/clip_{i:02d}.mp4"
+        props_escenas.append({"imagen": f"{vid}/{dst.name}", "clip": clip, "inicio": round(t, 3),
+                              "duracion": round(seconds, 3), "movimiento": escenas[i].get("movimiento", "zoom_in")})
+        palabras += [{"w": w["w"], "start": round(t + w["start"], 3), "end": round(t + w["end"], 3)} for w in words]
+        t += seconds
+    props = {"titulo": spec["titulo"], "gancho": spec.get("gancho", spec["titulo"]), "formato": cfg.formato,
+             "audio": f"{vid}/voz.wav", "musica": musica, "escenas": props_escenas, "palabras": palabras,
+             "duracion": round(t + 0.5, 2)}
+    props_file = work / "props.json"
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    cmd = ["npx", "remotion", "render", "src/index.ts", "Short" if cfg.formato == "short" else "Largo",
+           str((outdir / "video.mp4").resolve()), f"--props={props_file.resolve()}", "--log=error"]
+    if os.getenv("REMOTION_BROWSER"):
+        cmd.append(f"--browser-executable={os.environ['REMOTION_BROWSER']}")
+    subprocess.run(cmd, check=True, cwd=ROOT / "video")
+    shutil.rmtree(pub)
+    return t
 
 
 def main():
@@ -81,20 +141,10 @@ def main():
                 clips[i] = c
                 n_clips += 1
 
-    # escenas de video con la duración de su narración + pausa
-    segs, all_words, t = [], [], 0.0
-    for i, ((audio, words, dur), img) in enumerate(zip(voces, imgs)):
-        seconds = dur + cfg.pause
-        seg = work / f"seg_{i:02d}.mp4"
-        render.scene_clip(cfg, img, seconds, escenas[i].get("movimiento", "zoom_in"), seg, clips[i])
-        segs.append(seg)
-        all_words += [{"w": w["w"], "start": t + w["start"], "end": t + w["end"]} for w in words]
-        t += seconds
-
-    render.concat(segs, work / "mudo.mp4", work)
-    render.voice_track(cfg, [v[0] for v in voces], work / "voz.wav", work)
-    captions.build_ass(cfg, all_words, work / "subs.ass")
-    render.final(cfg, work / "mudo.mp4", work / "voz.wav", work / "subs.ass", outdir / "video.mp4")
+    if cfg.renderer == "remotion":
+        t = render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work)
+    else:
+        t = render_ffmpeg(cfg, escenas, voces, imgs, clips, outdir, work)
     cover(cfg, imgs[0], spec["titulo"], outdir / "portada.jpg")
 
     caption = f"{spec['titulo']}\n\n{spec['descripcion']}\n\n{' '.join(spec['hashtags'])}"

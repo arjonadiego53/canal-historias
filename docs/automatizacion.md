@@ -3,7 +3,7 @@
 ```
 Tarea programada de Claude (diaria, 9:00)        GitHub Actions (gratis en repo público)
   1. Toma la siguiente historia de cola.json   →   3. Voz (ElevenLabs) + imágenes (fal.ai)
-  2. Escribe escenas/<id>.json y hace commit        4. Montaje FFmpeg + subtítulos
+  2. Escribe escenas/<id>.json y hace commit        4. Montaje con Remotion + subtítulos
                                                     5. Publica video.mp4 como release (URL pública)
 Tarea programada de Claude (diaria, 14:00)
   6. Lee el release y crea el post en Metricool como BORRADOR en TikTok, Shorts y Reels
@@ -35,7 +35,11 @@ Metricool tiene una función de aprobación (`createScheduledPostForReview`), pe
 | Nombre | Tipo | Valor |
 | --- | --- | --- |
 | `ELEVENLABS_API_KEY` | Secreto | llave de ElevenLabs |
-| `FAL_KEY` | Secreto | llave de fal.ai |
+| `FAL_KEY` | Secreto | llave de fal.ai (imágenes de pago, mejor calidad y formato vertical nativo) |
+| `CLOUDFLARE_ACCOUNT_ID` | Secreto | id de tu cuenta de Cloudflare (imágenes gratis) |
+| `CLOUDFLARE_API_TOKEN` | Secreto | token de Cloudflare con permiso Workers AI |
+| `IMAGE_PROVIDER` | Variable | `cloudflare` (gratis, por defecto) o `fal` |
+| `RENDERER` | Variable | `remotion` (por defecto) o `ffmpeg` |
 | `ELEVENLABS_VOICE_ID` | Variable | id de la voz elegida |
 | `STYLE` | Variable | `oleo`, `grabado` o `noir` |
 | `AI_CLIPS` | Variable | `0` al inicio; `1` en el nivel medio de presupuesto |
@@ -56,3 +60,9 @@ Metricool tiene una función de aprobación (`createScheduledPostForReview`), pe
 ## Varias cuentas
 
 `cuentas.json` define cada cuenta (nicho, estilo, voz, marca de Metricool, licencia). Cada escena lleva `"cuenta"`; el render usa el estilo y la voz de esa cuenta. Solo se producen historias de cuentas activas. Reglas de calidad y cuándo abrir una cuenta nueva: `docs/control-de-calidad.md`.
+
+## Montaje con Remotion
+
+`video/` es un proyecto de [Remotion](https://www.remotion.dev): el video se arma como una página React (movimiento de cámara en cada imagen, fundidos, subtítulos palabra por palabra con la palabra activa en amarillo, cartel blanco del gancho en los primeros 3 s, barra de progreso). Python genera voz e imágenes y le pasa todo en `props.json`. Licencia: gratis para individuos y empresas de hasta 3 personas.
+
+Las skills oficiales de Remotion para Claude Code están en `video/.claude/skills` (instaladas con `npx remotion skills add`). Para cambiar el diseño, abre Claude Code dentro de `video/` y pídelo con `/remotion-markup`; para verlo en vivo, `npm run studio`.

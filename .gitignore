@@ -1,3 +1,7 @@
 output/
 __pycache__/
 *.pyc
+video/node_modules/
+video/out/
+video/public/*
+!video/public/fonts/

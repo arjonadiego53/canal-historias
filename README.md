@@ -14,7 +14,8 @@ Pipeline del canal **Abismo de Historias** (@abismodehistorias): historias de li
 | `historias/cola.json` | Las historias en orden de producción, con su cuenta |
 | `guiones/` | Guiones escritos (Shorts y el primer video largo) |
 | `escenas/` | Guiones ya divididos en escenas con prompt de imagen: lo que se renderiza |
-| `pipeline/` | Código: voz, imágenes, subtítulos, montaje |
+| `pipeline/` | Código: voz, imágenes, control de calidad |
+| `video/` | Plantilla de Remotion que arma el video (con skills de Remotion para Claude Code) |
 | `.github/workflows/render.yml` | Renderiza en GitHub y publica el video como release |
 | `assets/music/` | Pon aquí música libre de derechos (.mp3); si está vacía, el video va sin música |
 

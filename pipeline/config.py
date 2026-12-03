@@ -21,7 +21,8 @@ NEGATIVE = "no text, no letters, no watermark, no logo"
 class Config:
     formato: str = "short"                       # short (1080x1920) | largo (1920x1080)
     tts: str = os.getenv("TTS_PROVIDER", "elevenlabs")      # elevenlabs | edge | silent
-    images: str = os.getenv("IMAGE_PROVIDER", "fal")        # fal | placeholder
+    images: str = os.getenv("IMAGE_PROVIDER", "fal")        # fal | cloudflare | placeholder
+    renderer: str = os.getenv("RENDERER", "remotion")       # remotion | ffmpeg
     clips: bool = os.getenv("AI_CLIPS", "0") == "1"         # clips de video IA en escenas con clip_ia
     style: str = os.getenv("STYLE", "oleo")
     elevenlabs_key: str = os.getenv("ELEVENLABS_API_KEY", "")
@@ -29,6 +30,8 @@ class Config:
     elevenlabs_model: str = os.getenv("ELEVENLABS_MODEL", "eleven_multilingual_v2")
     edge_voice: str = os.getenv("EDGE_VOICE", "es-MX-JorgeNeural")
     fal_key: str = os.getenv("FAL_KEY", "")
+    cf_account: str = os.getenv("CLOUDFLARE_ACCOUNT_ID", "")
+    cf_token: str = os.getenv("CLOUDFLARE_API_TOKEN", "")
     fal_image_model: str = os.getenv("FAL_IMAGE_MODEL", "fal-ai/flux/schnell")
     fal_video_model: str = os.getenv("FAL_VIDEO_MODEL", "fal-ai/kling-video/v2.5-turbo/pro/image-to-video")
     fps: int = 30

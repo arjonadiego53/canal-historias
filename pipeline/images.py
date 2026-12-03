@@ -1,7 +1,9 @@
-"""Imágenes por escena (fal.ai) y clips de video IA opcionales."""
+"""Imágenes por escena (fal.ai o Cloudflare Workers AI gratis) y clips de video IA opcionales."""
+import base64
 import json
 import textwrap
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -53,6 +55,33 @@ def fal_image(cfg: Config, prompt: str, out: Path, seed: int):
     _download(res["images"][0]["url"], out)
 
 
+def cloudflare_image(cfg: Config, prompt: str, out: Path, seed: int):
+    """FLUX.1 schnell en Cloudflare Workers AI: entra en el plan gratis diario. Devuelve 1024x1024;
+    Remotion la recorta al formato vertical, así que el sujeto debe ir al centro."""
+    if not cfg.cf_account or not cfg.cf_token:
+        raise RuntimeError("Faltan CLOUDFLARE_ACCOUNT_ID o CLOUDFLARE_API_TOKEN")
+    url = (f"https://api.cloudflare.com/client/v4/accounts/{cfg.cf_account}"
+           "/ai/run/@cf/black-forest-labs/flux-1-schnell")
+    body = {"prompt": f"{prompt}, centered composition, {cfg.style_suffix}"[:2000], "steps": 8, "seed": seed}
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {cfg.cf_token}", "Content-Type": "application/json"})
+    for intento in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            detalle = e.read().decode(errors="replace")[:300]
+            if e.code in (429, 500, 502, 503) and intento < 2:
+                time.sleep(5 * (intento + 1))
+                continue
+            raise RuntimeError(f"Cloudflare respondió {e.code}: {detalle}") from None
+    img = data.get("result", {}).get("image")
+    if not img:
+        raise RuntimeError(f"Cloudflare no devolvió imagen: {str(data)[:300]}")
+    out.write_bytes(base64.b64decode(img))
+
+
 def placeholder(cfg: Config, prompt: str, out: Path, seed: int):
     """Imagen de prueba: degradado oscuro con el prompt, para probar el montaje sin gastar."""
     w, h = cfg.size
@@ -88,7 +117,7 @@ def fal_clip(cfg: Config, image: Path, prompt: str, out: Path):
 
 
 def make_images(cfg: Config, prompts: list[str], workdir: Path) -> list[Path]:
-    fn = fal_image if cfg.images == "fal" else placeholder
+    fn = {"fal": fal_image, "cloudflare": cloudflare_image}.get(cfg.images, placeholder)
     cost = PRICE_IMAGE.get(cfg.fal_image_model, 0.05) * len(prompts) if cfg.images == "fal" else 0
     if cost > cfg.max_cost_usd:
         raise RuntimeError(f"Costo estimado US${cost:.2f} supera el tope US${cfg.max_cost_usd}")
