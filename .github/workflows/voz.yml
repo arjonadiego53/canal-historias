@@ -11,9 +11,12 @@ on:
       guion_b64:
         description: "guion.md en base64"
         required: true
+      modelo:
+        description: "modelo de ElevenLabs (eleven_v4; si no está disponible usa eleven_multilingual_v2)"
+        default: "eleven_v4"
       velocidad:
         description: "VOICE_SPEED de ElevenLabs (0.7–1.2)"
-        default: "1.12"
+        default: "1.05"
 jobs:
   voz:
     runs-on: ubuntu-latest
@@ -28,6 +31,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
           VOICE_SPEED: ${{ inputs.velocidad }}
+          ELEVENLABS_MODEL: ${{ inputs.modelo }}
           SLUG: ${{ inputs.slug }}
           GUION_B64: ${{ inputs.guion_b64 }}
         run: |

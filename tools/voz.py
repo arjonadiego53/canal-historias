@@ -67,14 +67,13 @@ def leer_guion(texto, con_caps=False):
 
 
 # Silencio (ms) después de cada frase según cómo termina: da tiempo al suspenso.
-PAUSAS = {"…": 500, "?": 450, "!": 380, ".": 260, ":": 200}
+PAUSAS = {"…": 650, "?": 600, "!": 500, ".": 420, ":": 300}
 
 
 def segmentar(texto, escenas, caps):
-    """Corta el texto en frases (después de . … ? ! : o al empezar escena). Devuelve [(ini, fin, pausa_ms)]."""
+    """Corta el texto en un bloque por escena (dentro de la escena la voz fluye sola con la puntuación).
+    Devuelve [(ini, fin, pausa_ms)]: el silencio va después del bloque, según cómo termina y si sigue capítulo."""
     cortes = {0, len(texto)}
-    for m in re.finditer(r"(\.\.\.|[.…?!:])\s", texto):
-        cortes.add(m.end())
     inicio_escena = {off: n for n, off in escenas}
     cortes |= set(inicio_escena) - {0}
     puntos = sorted(cortes)
@@ -132,15 +131,23 @@ def tiempos_escenas(escenas, mapa, palabras):
     return res
 
 
-def pedir(url, clave, datos=None):
+class ErrorAPI(Exception):
+    pass
+
+
+def pedir(url, clave, datos=None, con_id=False):
     req = urllib.request.Request(url, data=json.dumps(datos).encode() if datos else None,
                                  headers={"xi-api-key": clave, "Content-Type": "application/json"},
                                  method="POST" if datos else "GET")
     try:
         with urllib.request.urlopen(req, timeout=180) as r:
-            return json.loads(r.read())
+            cuerpo = json.loads(r.read())
+            return (cuerpo, r.headers.get("request-id")) if con_id else cuerpo
     except urllib.error.HTTPError as e:
-        sys.exit(f"ElevenLabs respondió {e.code}: {e.read().decode(errors='ignore')[:400]}")
+        msg = f"ElevenLabs respondió {e.code}: {e.read().decode(errors='ignore')[:400]}"
+        if con_id:
+            raise ErrorAPI(msg)
+        sys.exit(msg)
 
 
 HZ = 24000  # pcm_24000: disponible en todos los planes de pago
@@ -167,24 +174,34 @@ def voz_elevenlabs(texto, env, segmentos):
     voz = env.get("ELEVENLABS_VOICE_ID") or "pNInz6obpgDQGcFmaJgB"
     ajustes = {
         # Menos estabilidad y más estilo = narración más viva y con emoción.
-        "stability": float(env.get("VOICE_STABILITY", "0.32")),
+        "stability": float(env.get("VOICE_STABILITY", "0.4")),
         "similarity_boost": 0.85,
-        "style": float(env.get("VOICE_STYLE", "0.4")),
+        "style": float(env.get("VOICE_STYLE", "0.3")),
         "use_speaker_boost": True,
-        "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.12")))),
+        "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.05")))),
     }
     pcm = bytearray()
     ini_t, fin_t = [None] * len(texto), [None] * len(texto)
     t = 0.0
+    modelo = env.get("ELEVENLABS_MODEL", "eleven_multilingual_v2")
+    ids = []  # request stitching: cada bloque continúa la actuación de los 3 anteriores
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=pcm_{HZ}"
     for a, b, pausa in segmentos:
-        datos = {
-            "text": texto[a:b],
-            "model_id": env.get("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
-            "voice_settings": ajustes,
-            "previous_text": texto[max(0, a - 400):a],
-            "next_text": texto[b:b + 400],
-        }
-        r = pedir(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=pcm_{HZ}", clave, datos)
+        datos = {"text": texto[a:b], "model_id": modelo, "voice_settings": ajustes, "next_text": texto[b:b + 400]}
+        if ids:
+            datos["previous_request_ids"] = ids[-3:]
+        else:
+            datos["previous_text"] = texto[max(0, a - 400):a]
+        try:
+            r, rid = pedir(url, clave, datos, con_id=True)
+        except ErrorAPI as e:
+            if modelo == "eleven_multilingual_v2" or ids:
+                sys.exit(str(e))
+            print(f"{modelo} no disponible ({str(e)[:120]}); uso eleven_multilingual_v2")
+            modelo = datos["model_id"] = "eleven_multilingual_v2"
+            r, rid = pedir(url, clave, datos, con_id=True)
+        if rid:
+            ids.append(rid)
         trozo, recorte = recortar_silencio(base64.b64decode(r["audio_base64"]))
         al = r["alignment"]
         n = min(b - a, len(al["characters"]))
@@ -209,6 +226,7 @@ def voz_elevenlabs(texto, env, segmentos):
         w.setsampwidth(2)
         w.setframerate(HZ)
         w.writeframes(bytes(pcm))
+    print(f"Modelo: {modelo} · {len(ids)} bloques encadenados")
     return buf.getvalue(), palabras, mapa, t
 
 
@@ -256,7 +274,7 @@ def generar(slug, motor, voz_edge_nombre):
     print(f"{len(texto)} caracteres, {len(texto.split())} palabras, {len(escenas)} escenas. Motor: {motor}")
     if motor == "elevenlabs":
         segs = segmentar(texto, escenas, caps)
-        print(f"{len(segs)} frases con pausas")
+        print(f"{len(segs)} bloques (uno por escena)")
         audio, palabras, mapa, dur = voz_elevenlabs(texto, leer_env(), segs)
         archivo = "voz.wav"
     else:
@@ -301,8 +319,8 @@ def prueba():
     assert caps[1]["text"] == " mundo." and caps[0]["text"] == "Hola"
     t2, esc2, cap2 = leer_guion("[ESCENA 1]\nEsto pasa… y luego? Sí.\n[ESCENA 2 | cap 1 · Algo]\nFin.", con_caps=True)
     segs = segmentar(t2, esc2, cap2)
-    assert [t2[a:b] for a, b, _ in segs] == ["Esto pasa…", "y luego?", "Sí.", "Fin."], segs
-    assert [p for *_, p in segs] == [500, 450, 260 + 100 + 300, 0], segs
+    assert [t2[a:b] for a, b, _ in segs] == ["Esto pasa… y luego? Sí.", "Fin."], segs
+    assert [p for *_, p in segs] == [420 + 100 + 300, 0], segs
     tono = array.array("h", [0] * HZ + [3000, -3000] * (HZ // 2) + [0] * HZ).tobytes()
     rec, ini = recortar_silencio(tono)
     assert abs(ini - (1 - 0.04)) < 0.01 and abs(len(rec) / (2 * HZ) - (1 + 0.04 + 0.08)) < 0.01, (ini, len(rec))
