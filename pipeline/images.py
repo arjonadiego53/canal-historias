@@ -62,7 +62,7 @@ def cloudflare_image(cfg: Config, prompt: str, out: Path, seed: int):
         raise RuntimeError("Faltan CLOUDFLARE_ACCOUNT_ID o CLOUDFLARE_API_TOKEN")
     url = (f"https://api.cloudflare.com/client/v4/accounts/{cfg.cf_account}"
            "/ai/run/@cf/black-forest-labs/flux-1-schnell")
-    body = {"prompt": f"{prompt}, centered composition, {cfg.style_suffix}"[:2000], "steps": 8, "seed": seed}
+    body = {"prompt": f"{prompt}, centered composition, {cfg.style_suffix}"[:2000], "steps": 8}  # este modelo no acepta seed
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {cfg.cf_token}", "Content-Type": "application/json"})
     for intento in range(3):
