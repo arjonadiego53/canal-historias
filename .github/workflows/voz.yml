@@ -1,0 +1,45 @@
+# Genera la voz de un episodio del motor de videos (C:\videos\por-dentro) con la clave de ElevenLabs
+# guardada en los Secrets de este repo. Entrada: guion.md en base64. Salida: artefacto con
+# voz.mp3, palabras.json y tiempos.json (se descarga con `gh run download`).
+name: voz
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "slug del episodio (ej. abismo-01-no-tengo-boca)"
+        required: true
+      guion_b64:
+        description: "guion.md en base64"
+        required: true
+      velocidad:
+        description: "VOICE_SPEED de ElevenLabs (0.7–1.2)"
+        default: "1.15"
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generar voz
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          VOICE_SPEED: ${{ inputs.velocidad }}
+          SLUG: ${{ inputs.slug }}
+          GUION_B64: ${{ inputs.guion_b64 }}
+        run: |
+          case "$SLUG" in *[!a-z0-9-]*|"") echo "slug inválido"; exit 1;; esac
+          mkdir -p "public/episodios/$SLUG"
+          echo "$GUION_B64" | base64 -d > "public/episodios/$SLUG/guion.md"
+          python tools/voz.py "$SLUG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voz-${{ inputs.slug }}
+          path: |
+            public/episodios/${{ inputs.slug }}/voz.mp3
+            public/episodios/${{ inputs.slug }}/palabras.json
+            public/episodios/${{ inputs.slug }}/tiempos.json
+          retention-days: 3

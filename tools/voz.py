@@ -1,0 +1,234 @@
+"""Guion -> voz.mp3 + palabras.json + tiempos.json (sin gastar tokens de Claude).
+
+Uso:
+  python scripts/voz.py <slug>                 voz con ElevenLabs (clave en .env)
+  python scripts/voz.py <slug> --motor edge    voz gratis de prueba (edge-tts, no oficial)
+  python scripts/voz.py --buscar-voces         voces en español de la biblioteca de ElevenLabs (con link de muestra)
+  python scripts/voz.py --mis-voces            voces que ya tienes en tu cuenta (sus IDs van en ELEVENLABS_VOICE_ID)
+  python scripts/voz.py --prueba               autoprueba sin internet
+Velocidad: VOICE_SPEED en .env (o variable de entorno). ElevenLabs acepta 0.7–1.2.
+
+Entrada: public/episodios/<slug>/guion.md
+  - Las líneas "[ESCENA n]" (o "[ESCENA n | nota]") marcan dónde empieza cada escena.
+  - Las líneas que empiezan con "#" o ">" no se leen en voz alta.
+Salida (misma carpeta):
+  voz.mp3       audio
+  palabras.json lista de palabras con tiempos (formato Caption de @remotion/captions)
+  tiempos.json  {"duracionMs", "escenas": [{"n", "inicioMs"}]}
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+MARCA = re.compile(r"^\[ESCENA\s+(\d+)[^\]]*\]\s*$", re.I)
+
+
+def leer_env():
+    env = {}
+    archivo = RAIZ / ".env"
+    if archivo.exists():
+        for linea in archivo.read_text(encoding="utf-8").splitlines():
+            if "=" in linea and not linea.strip().startswith("#"):
+                k, v = linea.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    return {**env, **{k: v for k, v in os.environ.items() if k.startswith("ELEVENLABS_") or k == "VOICE_SPEED"}}
+
+
+def leer_guion(texto):
+    """Devuelve (texto_limpio, [(n_escena, offset_caracter)])."""
+    partes, escenas, largo = [], [], 0
+    for linea in texto.splitlines():
+        s = linea.strip()
+        m = MARCA.match(s)
+        if m:
+            escenas.append((int(m.group(1)), largo + (1 if partes else 0)))
+            continue
+        if not s or s.startswith("#") or s.startswith(">"):
+            continue
+        if partes:
+            largo += 1
+        partes.append(s)
+        largo += len(s)
+    limpio = " ".join(partes)
+    assert len(limpio) == largo
+    return limpio, escenas
+
+
+def palabras_desde_caracteres(chars, inicios, finales):
+    """Agrupa los tiempos por carácter de ElevenLabs en palabras. Devuelve (palabras, indice_char->palabra)."""
+    palabras, mapa, actual = [], [], None
+    for i, c in enumerate(chars):
+        if c.isspace():
+            actual = None
+            mapa.append(len(palabras))  # un espacio apunta a la palabra que sigue
+            continue
+        if actual is None:
+            actual = {"text": c, "startMs": round(inicios[i] * 1000), "endMs": round(finales[i] * 1000)}
+            palabras.append(actual)
+        else:
+            actual["text"] += c
+            actual["endMs"] = round(finales[i] * 1000)
+        mapa.append(len(palabras) - 1)
+    return palabras, mapa
+
+
+def a_captions(palabras):
+    out = []
+    for i, p in enumerate(palabras):
+        out.append({
+            "text": (" " if i else "") + p["text"],
+            "startMs": p["startMs"],
+            "endMs": max(p["endMs"], p["startMs"] + 1),
+            "timestampMs": (p["startMs"] + p["endMs"]) // 2,
+            "confidence": None,
+        })
+    return out
+
+
+def tiempos_escenas(escenas, mapa, palabras):
+    res = []
+    for n, offset in escenas:
+        idx = mapa[offset] if offset < len(mapa) else len(palabras) - 1
+        idx = min(idx, len(palabras) - 1)
+        res.append({"n": n, "inicioMs": 0 if not res else palabras[idx]["startMs"]})
+    return res
+
+
+def pedir(url, clave, datos=None):
+    req = urllib.request.Request(url, data=json.dumps(datos).encode() if datos else None,
+                                 headers={"xi-api-key": clave, "Content-Type": "application/json"},
+                                 method="POST" if datos else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        sys.exit(f"ElevenLabs respondió {e.code}: {e.read().decode(errors='ignore')[:400]}")
+
+
+def voz_elevenlabs(texto, env):
+    clave = env.get("ELEVENLABS_API_KEY")
+    if not clave:
+        sys.exit("Falta ELEVENLABS_API_KEY en .env (copia .env.ejemplo a .env y pega tu clave).")
+    voz = env.get("ELEVENLABS_VOICE_ID") or "pNInz6obpgDQGcFmaJgB"
+    datos = {
+        "text": texto,
+        "model_id": env.get("ELEVENLABS_MODEL", "eleven_multilingual_v2"),
+        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": True,
+                           "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.0"))))},
+    }
+    r = pedir(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128", clave, datos)
+    al = r["alignment"]
+    palabras, mapa = palabras_desde_caracteres(al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"])
+    return base64.b64decode(r["audio_base64"]), palabras, mapa, al["characters"]
+
+
+def voz_edge(texto, voz, velocidad=1.0):
+    import asyncio
+    import edge_tts
+
+    async def correr():
+        audio, marcas = bytearray(), []
+        async for parte in edge_tts.Communicate(texto, voz, rate=f"{round((velocidad - 1) * 100):+d}%", boundary="WordBoundary").stream():
+            if parte["type"] == "audio":
+                audio.extend(parte["data"])
+            elif parte["type"] == "WordBoundary":
+                marcas.append(parte)
+        return bytes(audio), marcas
+
+    audio, marcas = asyncio.run(correr())
+    # Las palabras del guion conservan la puntuación; si el conteo no coincide se usa el texto de edge.
+    tokens = [(m.start(), m.group()) for m in re.finditer(r"\S+", texto)]
+    palabras, pos = [], 0
+    for i, m in enumerate(marcas):
+        if len(tokens) == len(marcas):
+            pos, texto_p = tokens[i]
+        else:
+            encontrado = texto.find(m["text"], pos)
+            pos, texto_p = (encontrado if encontrado >= 0 else pos), m["text"]
+        ini = round(m["offset"] / 10000)
+        palabras.append({"text": texto_p, "startMs": ini, "endMs": ini + round(m["duration"] / 10000), "char": pos})
+    mapa, k = [], 0  # carácter -> primera palabra que empieza en o después de él
+    for i in range(len(texto) + 1):
+        while k < len(palabras) - 1 and palabras[k]["char"] < i:
+            k += 1
+        mapa.append(k)
+    return audio, palabras, mapa, None
+
+
+def generar(slug, motor, voz_edge_nombre):
+    carpeta = RAIZ / "public" / "episodios" / slug
+    guion = carpeta / "guion.md"
+    if not guion.exists():
+        sys.exit(f"No existe {guion}")
+    texto, escenas = leer_guion(guion.read_text(encoding="utf-8"))
+    if not escenas:
+        escenas = [(1, 0)]
+    print(f"{len(texto)} caracteres, {len(texto.split())} palabras, {len(escenas)} escenas. Motor: {motor}")
+    if motor == "elevenlabs":
+        audio, palabras, mapa, _ = voz_elevenlabs(texto, leer_env())
+    else:
+        audio, palabras, mapa, _ = voz_edge(texto, voz_edge_nombre, float(leer_env().get("VOICE_SPEED", "1.08")))
+    (carpeta / "voz.mp3").write_bytes(audio)
+    caps = a_captions(palabras)
+    (carpeta / "palabras.json").write_text(json.dumps(caps, ensure_ascii=False, indent=1), encoding="utf-8")
+    tiempos = {"duracionMs": caps[-1]["endMs"] + 900, "motor": motor, "escenas": tiempos_escenas(escenas, mapa, palabras)}
+    (carpeta / "tiempos.json").write_text(json.dumps(tiempos, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Listo: voz.mp3 ({tiempos['duracionMs'] / 1000:.1f} s), {len(caps)} palabras.")
+    for e in tiempos["escenas"]:
+        print(f"  escena {e['n']}: {e['inicioMs'] / 1000:.2f} s")
+
+
+def buscar_voces(env):
+    clave = env.get("ELEVENLABS_API_KEY") or sys.exit("Falta ELEVENLABS_API_KEY en .env")
+    r = pedir("https://api.elevenlabs.io/v1/shared-voices?language=es&page_size=30&sort=usage_character_count_1y", clave)
+    for v in r.get("voices", []):
+        print(f"- {v.get('name')} | {v.get('gender')} | acento: {v.get('accent')} | uso: {v.get('use_case')}\n  voice_id: {v.get('voice_id')}\n  muestra: {v.get('preview_url')}")
+    print("\nPara usar una: agrégala a 'My Voices' en elevenlabs.io y pon su voice_id en ELEVENLABS_VOICE_ID del .env")
+
+
+def mis_voces(env):
+    clave = env.get("ELEVENLABS_API_KEY") or sys.exit("Falta ELEVENLABS_API_KEY en .env")
+    for v in pedir("https://api.elevenlabs.io/v1/voices", clave).get("voices", []):
+        print(f"- {v['name']} | {v.get('labels', {})} | voice_id: {v['voice_id']}")
+
+
+def prueba():
+    t, esc = leer_guion("# titulo\n[ESCENA 1]\nHola mundo.\n> nota\n[ESCENA 2 | cap]\nAdiós, amigos.\n")
+    assert t == "Hola mundo. Adiós, amigos." and esc == [(1, 0), (2, 12)], (t, esc)
+    chars = list(t)
+    ini = [i * 0.1 for i in range(len(chars))]
+    fin = [i * 0.1 + 0.1 for i in range(len(chars))]
+    pal, mapa = palabras_desde_caracteres(chars, ini, fin)
+    assert [p["text"] for p in pal] == ["Hola", "mundo.", "Adiós,", "amigos."]
+    assert tiempos_escenas(esc, mapa, pal) == [{"n": 1, "inicioMs": 0}, {"n": 2, "inicioMs": 1200}]
+    caps = a_captions(pal)
+    assert caps[1]["text"] == " mundo." and caps[0]["text"] == "Hola"
+    print("Autoprueba OK")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("slug", nargs="?")
+    ap.add_argument("--motor", choices=["elevenlabs", "edge"], default="elevenlabs")
+    ap.add_argument("--voz-edge", default="es-MX-JorgeNeural")
+    ap.add_argument("--buscar-voces", action="store_true")
+    ap.add_argument("--mis-voces", action="store_true")
+    ap.add_argument("--prueba", action="store_true")
+    a = ap.parse_args()
+    if a.prueba:
+        prueba()
+    elif a.buscar_voces:
+        buscar_voces(leer_env())
+    elif a.mis_voces:
+        mis_voces(leer_env())
+    elif a.slug:
+        generar(a.slug, a.motor, a.voz_edge)
+    else:
+        ap.print_help()
