@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import array
 import io
 import urllib.error
 import wave
@@ -66,7 +67,7 @@ def leer_guion(texto, con_caps=False):
 
 
 # Silencio (ms) después de cada frase según cómo termina: da tiempo al suspenso.
-PAUSAS = {"…": 650, "?": 550, "!": 450, ".": 320, ":": 250}
+PAUSAS = {"…": 500, "?": 450, "!": 380, ".": 260, ":": 200}
 
 
 def segmentar(texto, escenas, caps):
@@ -86,7 +87,7 @@ def segmentar(texto, escenas, caps):
         ult = "…" if trozo.endswith("...") else trozo[-1]
         pausa = PAUSAS.get(ult, 200)
         if b in inicio_escena:
-            pausa += 120 + (350 if inicio_escena[b] in caps else 0)
+            pausa += 100 + (300 if inicio_escena[b] in caps else 0)
         segs.append((a, fin, pausa if b < len(texto) else 0))
     return segs
 
@@ -145,6 +146,18 @@ def pedir(url, clave, datos=None):
 HZ = 24000  # pcm_24000: disponible en todos los planes de pago
 
 
+def recortar_silencio(pcm, umbral=500, antes=0.04, despues=0.08):
+    """Quita el silencio que ElevenLabs deja al inicio y final de cada frase (deja un margen corto).
+    Devuelve (pcm_recortado, segundos_recortados_al_inicio)."""
+    m = array.array("h", pcm)
+    sonoros = [i for i in range(0, len(m), 48) if abs(m[i]) > umbral]
+    if not sonoros:
+        return pcm, 0.0
+    a = max(0, sonoros[0] - int(antes * HZ))
+    b = min(len(m), sonoros[-1] + int(despues * HZ))
+    return m[a:b].tobytes(), a / HZ
+
+
 def voz_elevenlabs(texto, env, segmentos):
     """Genera frase por frase (con el texto de antes y después para que la entonación fluya)
     y mete silencios reales entre frases. Devuelve WAV."""
@@ -158,7 +171,7 @@ def voz_elevenlabs(texto, env, segmentos):
         "similarity_boost": 0.85,
         "style": float(env.get("VOICE_STYLE", "0.4")),
         "use_speaker_boost": True,
-        "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.05")))),
+        "speed": max(0.7, min(1.2, float(env.get("VOICE_SPEED", "1.12")))),
     }
     pcm = bytearray()
     ini_t, fin_t = [None] * len(texto), [None] * len(texto)
@@ -172,12 +185,13 @@ def voz_elevenlabs(texto, env, segmentos):
             "next_text": texto[b:b + 400],
         }
         r = pedir(f"https://api.elevenlabs.io/v1/text-to-speech/{voz}/with-timestamps?output_format=pcm_{HZ}", clave, datos)
-        trozo = base64.b64decode(r["audio_base64"])
+        trozo, recorte = recortar_silencio(base64.b64decode(r["audio_base64"]))
         al = r["alignment"]
         n = min(b - a, len(al["characters"]))
+        dur = len(trozo) / (2 * HZ)
         for k in range(n):
-            ini_t[a + k] = t + al["character_start_times_seconds"][k]
-            fin_t[a + k] = t + al["character_end_times_seconds"][k]
+            ini_t[a + k] = t + min(dur, max(0.0, al["character_start_times_seconds"][k] - recorte))
+            fin_t[a + k] = t + min(dur, max(0.0, al["character_end_times_seconds"][k] - recorte))
         pcm += trozo
         t += len(trozo) / (2 * HZ)
         silencio = int(HZ * pausa / 1000)
@@ -288,7 +302,10 @@ def prueba():
     t2, esc2, cap2 = leer_guion("[ESCENA 1]\nEsto pasa… y luego? Sí.\n[ESCENA 2 | cap 1 · Algo]\nFin.", con_caps=True)
     segs = segmentar(t2, esc2, cap2)
     assert [t2[a:b] for a, b, _ in segs] == ["Esto pasa…", "y luego?", "Sí.", "Fin."], segs
-    assert [p for *_, p in segs] == [650, 550, 320 + 120 + 350, 0], segs
+    assert [p for *_, p in segs] == [500, 450, 260 + 100 + 300, 0], segs
+    tono = array.array("h", [0] * HZ + [3000, -3000] * (HZ // 2) + [0] * HZ).tobytes()
+    rec, ini = recortar_silencio(tono)
+    assert abs(ini - (1 - 0.04)) < 0.01 and abs(len(rec) / (2 * HZ) - (1 + 0.04 + 0.08)) < 0.01, (ini, len(rec))
     print("Autoprueba OK")
 
 
