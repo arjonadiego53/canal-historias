@@ -116,6 +116,21 @@ def fal_clip(cfg: Config, image: Path, prompt: str, out: Path):
     _download(res["video"]["url"], out)
 
 
+# Palabras que disparan el filtro de contenido de los modelos gratis (Cloudflare marca NSFW con facilidad).
+SUAVIZAR = ["body horror implied", "not graphic", "body horror", "horror", "starving", "starved", "gaunt",
+            "ragged", "torn", "dirty", "sunken eyes", "like a spear", "spear", "blood", "bloody", "corpse",
+            "dead", "torture", "tortured", "weapon", "knife", "gore", "naked", "skin", "tears", "despair"]
+
+
+def suavizar(prompt: str) -> str:
+    import re
+    for w in SUAVIZAR:
+        prompt = re.sub(rf"\b{re.escape(w)}\b", "", prompt, flags=re.I)
+    prompt = re.sub(r"\s+,", ",", re.sub(r"\s{2,}", " ", prompt))
+    prompt = re.sub(r"\b(with|and|like)\s*,", ",", prompt)
+    return re.sub(r",(\s*,)+", ",", prompt).strip(" ,")
+
+
 def make_images(cfg: Config, prompts: list[str], workdir: Path) -> list[Path]:
     fn = {"fal": fal_image, "cloudflare": cloudflare_image}.get(cfg.images, placeholder)
     cost = PRICE_IMAGE.get(cfg.fal_image_model, 0.05) * len(prompts) if cfg.images == "fal" else 0
@@ -125,6 +140,15 @@ def make_images(cfg: Config, prompts: list[str], workdir: Path) -> list[Path]:
     for i, p in enumerate(prompts):
         out = workdir / f"img_{i:02d}.png"
         if not out.exists():
-            fn(cfg, p, out, seed=1000 + i)
+            intentos = [p, suavizar(p), "dark cinematic atmosphere, mysterious empty place, dramatic red light, fog"]
+            for n, prompt in enumerate(intentos):
+                try:
+                    fn(cfg, prompt, out, seed=1000 + i)
+                    if n:
+                        print(f"  ⚠ escena {i + 1}: el filtro bloqueó el prompt; se usó versión {'suavizada' if n == 1 else 'genérica'}")
+                    break
+                except RuntimeError as e:
+                    if "NSFW" not in str(e) or n == len(intentos) - 1:
+                        raise RuntimeError(f"Escena {i + 1}: {e}") from None
         paths.append(out)
     return paths
