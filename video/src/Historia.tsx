@@ -159,7 +159,8 @@ const Progreso: React.FC = () => {
 };
 
 export const Historia: React.FC<VideoProps> = (props) => {
-  const {fps} = useVideoConfig();
+  const {fps, durationInFrames} = useVideoConfig();
+  const volMusica = props.musicaVolumen ?? 0.3;
   const short = props.formato === 'short';
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
@@ -185,7 +186,17 @@ export const Historia: React.FC<VideoProps> = (props) => {
       </Sequence>
       <Progreso />
       {props.audio ? <Audio src={staticFile(props.audio)} /> : null}
-      {props.musica ? <Audio src={staticFile(props.musica)} volume={0.12} loop /> : null}
+      {props.musica ? <Audio
+          src={staticFile(props.musica)}
+          loop
+          volume={(f) =>
+            volMusica *
+            interpolate(f, [0, fps, durationInFrames - fps * 1.5, durationInFrames], [0, 1, 1, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            })
+          }
+        /> : null}
     </AbsoluteFill>
   );
 };

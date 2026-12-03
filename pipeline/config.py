@@ -35,7 +35,12 @@ class Config:
     fal_image_model: str = os.getenv("FAL_IMAGE_MODEL", "fal-ai/flux/schnell")
     fal_video_model: str = os.getenv("FAL_VIDEO_MODEL", "fal-ai/kling-video/v2.5-turbo/pro/image-to-video")
     fps: int = 30
-    pause: float = 0.20                          # silencio entre escenas (s)
+    pause: float = float(os.getenv("PAUSE", "0.08"))     # silencio entre escenas (s)
+    # Ritmo de narración. Referencia (2-dic): ~3.2 palabras/s en TikTok. ElevenLabs acepta speed 0.7–1.2;
+    # lo demás se acelera con atempo de FFmpeg (no cambia el tono de la voz).
+    voice_speed: float = float(os.getenv("VOICE_SPEED", "1.15"))
+    tempo: float = float(os.getenv("TEMPO", "1.3"))
+    music_volume: float = float(os.getenv("MUSIC_VOLUME", "0.3"))  # música ~10 dB debajo de la voz
     max_cost_usd: float = float(os.getenv("MAX_COST_USD", "3"))   # tope de gasto por video
     font: str = os.getenv("CAPTION_FONT", "DejaVu Sans")
     music_dir: Path = field(default_factory=lambda: ROOT / "assets" / "music")

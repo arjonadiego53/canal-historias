@@ -14,6 +14,7 @@ export type VideoProps = {
   formato: 'short' | 'largo';
   audio: string;
   musica?: string | null;
+  musicaVolumen?: number;
   escenas: Escena[];
   palabras: Palabra[];
   duracion: number; // segundos totales

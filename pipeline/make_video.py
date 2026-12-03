@@ -71,7 +71,9 @@ def render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work) -> flo
     musica = None
     if musicas:
         import random
-        shutil.copy(random.choice(musicas), pub / "musica.mp3")
+        # misma sonoridad que la voz (-14 LUFS); el volumen final lo pone MUSIC_VOLUME
+        render.run(["-i", str(random.choice(musicas)), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100",
+                    "-b:a", "160k", str(pub / "musica.mp3")])
         musica = f"{vid}/musica.mp3"
     props_escenas, palabras, t = [], [], 0.0
     for i, ((audio, words, dur), img) in enumerate(zip(voces, imgs)):
@@ -87,7 +89,7 @@ def render_remotion(cfg, spec, escenas, voces, imgs, clips, outdir, work) -> flo
         palabras += [{"w": w["w"], "start": round(t + w["start"], 3), "end": round(t + w["end"], 3)} for w in words]
         t += seconds
     props = {"titulo": spec["titulo"], "gancho": spec.get("gancho", spec["titulo"]), "formato": cfg.formato,
-             "audio": f"{vid}/voz.wav", "musica": musica, "escenas": props_escenas, "palabras": palabras,
+             "audio": f"{vid}/voz.wav", "musica": musica, "musicaVolumen": cfg.music_volume, "escenas": props_escenas, "palabras": palabras,
              "duracion": round(t + 0.5, 2)}
     props_file = work / "props.json"
     props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")

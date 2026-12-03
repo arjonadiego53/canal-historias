@@ -43,7 +43,7 @@ def elevenlabs(cfg: Config, text: str, out: Path, prev: str = "", nxt: str = "")
     body = {
         "text": text,
         "model_id": cfg.elevenlabs_model,
-        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2, "speed": 1.05},
+        "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2, "speed": cfg.voice_speed},
         "previous_text": prev or None,
         "next_text": nxt or None,
     }
@@ -92,6 +92,15 @@ def silent(cfg: Config, text: str, out: Path, **_) -> list[Word]:
     return [{"w": t, "start": i * per, "end": (i + 1) * per} for i, t in enumerate(toks)]
 
 
+def acelerar(audio: Path, words: list[Word], tempo: float) -> list[Word]:
+    """Acelera la narración sin cambiar el tono (atempo) y ajusta los tiempos de cada palabra."""
+    tmp = audio.with_name(audio.stem + "_rapido" + audio.suffix)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-filter:a", f"atempo={tempo}",
+                    "-q:a", "2", str(tmp)], check=True)
+    tmp.replace(audio)
+    return [{"w": w["w"], "start": w["start"] / tempo, "end": w["end"] / tempo} for w in words]
+
+
 PROVIDERS = {"elevenlabs": elevenlabs, "edge": edge, "silent": silent}
 
 
@@ -101,5 +110,7 @@ def narrate(cfg: Config, texts: list[str], workdir: Path) -> list[tuple[Path, li
     for i, t in enumerate(texts):
         out = workdir / f"voz_{i:02d}.mp3"
         words = fn(cfg, t, out, prev=texts[i - 1] if i else "", nxt=texts[i + 1] if i + 1 < len(texts) else "")
+        if cfg.tempo != 1 and cfg.tts != "silent":
+            words = acelerar(out, words, cfg.tempo)
         res.append((out, words, duration(out)))
     return res
