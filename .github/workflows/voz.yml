@@ -11,6 +11,9 @@ on:
       guion_b64:
         description: "guion.md en base64"
         required: true
+      voice_id:
+        description: "voice_id de ElevenLabs del canal (vacío = la voz de Abismo, vars.ELEVENLABS_VOICE_ID)"
+        default: ""
       modelo:
         description: "modelo de ElevenLabs (eleven_v4; si no está disponible usa eleven_multilingual_v2)"
         default: "eleven_v4"
@@ -29,7 +32,7 @@ jobs:
       - name: Generar voz
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_VOICE_ID: ${{ inputs.voice_id || vars.ELEVENLABS_VOICE_ID }}
           VOICE_SPEED: ${{ inputs.velocidad }}
           ELEVENLABS_MODEL: ${{ inputs.modelo }}
           SLUG: ${{ inputs.slug }}
