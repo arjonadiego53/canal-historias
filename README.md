@@ -17,6 +17,7 @@ Pipeline del canal **Abismo de Historias** (@abismodehistorias): historias de li
 | `pipeline/` | Código: voz, imágenes, control de calidad |
 | `video/` | Plantilla de Remotion que arma el video (con skills de Remotion para Claude Code) |
 | `.github/workflows/render.yml` | Renderiza en GitHub y publica el video como release |
+| `afiliados/` | Plan de afiliados y `links.json` (un link por historia; el pipeline lo pone en la descripción) |
 | `assets/music/` | Pon aquí música libre de derechos (.mp3); si está vacía, el video va sin música |
 
 ## Probar sin gastar

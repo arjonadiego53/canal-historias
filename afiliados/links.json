@@ -1,0 +1,114 @@
+{
+ "nota": "Un link por historia (id de historias/cola.json). Deja url vacía hasta tenerla. El pipeline agrega '🛒 ...' y el aviso de afiliado a la descripción solo si url tiene valor.",
+ "aviso": "Link de afiliado: si compras, gano una comisión sin costo extra para ti.",
+ "links": {
+  "01-no-tengo-boca": {
+   "producto": "I Have No Mouth, and I Must Scream (Harlan Ellison)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "02-all-tomorrows": {
+   "producto": "All Tomorrows (C. M. Kosemen (Nemo Ramjet))",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "03-man-after-man": {
+   "producto": "Man After Man: An Anthropology of the Future (Dougal Dixon)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "04-kratos": {
+   "producto": "Saga God of War (Santa Monica Studio)",
+   "tipo": "videojuego",
+   "tienda": "",
+   "url": ""
+  },
+  "05-silent-hill-2": {
+   "producto": "Silent Hill 2 (Konami / Team Silent)",
+   "tipo": "videojuego",
+   "tienda": "",
+   "url": ""
+  },
+  "06-after-man": {
+   "producto": "After Man: A Zoology of the Future (Dougal Dixon)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "07-blindsight": {
+   "producto": "Blindsight (Peter Watts)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "08-la-ultima-pregunta": {
+   "producto": "The Last Question (Isaac Asimov)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "09-hacedor-de-estrellas": {
+   "producto": "Star Maker (Olaf Stapledon)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "10-montanas-de-la-locura": {
+   "producto": "At the Mountains of Madness (H. P. Lovecraft)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "11-hyperion": {
+   "producto": "Hyperion (Dan Simmons)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "12-omelas": {
+   "producto": "The Ones Who Walk Away from Omelas (Ursula K. Le Guin)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "13-ausencia-de-dios": {
+   "producto": "Hell Is the Absence of God (Ted Chiang)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "16-soma": {
+   "producto": "SOMA (Frictional Games)",
+   "tipo": "videojuego",
+   "tienda": "",
+   "url": ""
+  },
+  "17-bloodborne": {
+   "producto": "Bloodborne (FromSoftware)",
+   "tipo": "videojuego",
+   "tienda": "",
+   "url": ""
+  },
+  "18-hollow-knight": {
+   "producto": "Hollow Knight (Team Cherry)",
+   "tipo": "videojuego",
+   "tienda": "",
+   "url": ""
+  },
+  "19-leibowitz": {
+   "producto": "A Canticle for Leibowitz (Walter M. Miller Jr.)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  },
+  "20-ender": {
+   "producto": "Ender's Game (Orson Scott Card)",
+   "tipo": "libro",
+   "tienda": "",
+   "url": ""
+  }
+ }
+}
