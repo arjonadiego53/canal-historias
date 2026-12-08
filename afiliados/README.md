@@ -8,7 +8,7 @@ Etiquetas: **[dato]** comprobado · **[verificar]** confírmalo en la página of
 
 | # | Qué | Quién | Tiempo |
 | --- | --- | --- | --- |
-| 1 | Registrarte en **Amazon Afiliados México** (afiliados.amazon.com.mx). Como sitio pon tu canal de YouTube o TikTok. Pide 3 ventas en los primeros 180 días o cierra la cuenta [verificar] | Tú | 15 min |
+| 1 | Registrarte en **Amazon Afiliados México** (afiliados.amazon.com.mx). Como sitio pon tu canal de YouTube o TikTok. Pide 3 ventas en los primeros 180 días o cierra la cuenta [verificar]. Para **cobrar** pide RFC, CLABE y factura: el registro puede ser hoy, pero el alta en el SAT (tarea en pausa en Todoist) se necesita antes del primer pago | Tú | 15 min |
 | 2 | Registrarte en **Afiliados de Mercado Libre** (te da links cortos y comisiones por categoría) [verificar requisitos] | Tú | 10 min |
 | 3 | Crear un link en bio gratis (Linktree, Beacons o similar) con "Libros de las historias" | Tú | 10 min |
 | 4 | Llenar `afiliados/links.json`: un link por historia (libro o juego). Pídele a Claude: *"llena estas urls en afiliados/links.json"* y pega solo los links | Tú + Claude | 10 min |
@@ -18,7 +18,7 @@ Desde el paso 4, el pipeline pone solo el `🛒 link` y el aviso de afiliado en 
 ## Fase 1: con el lanzamiento del 21-dic ($0 extra)
 
 - **YouTube**: los links en la descripción se pueden pulsar desde el primer video. Ahí es donde se gana al inicio.
-- **TikTok**: el texto del video no tiene links que se puedan pulsar. Pon "link en mi perfil 📖". El link en el perfil pide cuenta de empresa o 1,000 seguidores [verificar].
+- **TikTok**: el texto del video no tiene links que se puedan pulsar. Pon "link en mi perfil 📖". Las cuentas son personales (no de empresa), y el link en el perfil puede pedir 1,000 seguidores [verificar].
 - **Instagram**: link en la bio desde el inicio.
 - Comentario fijado en cada video: "📖 El libro está en el link de mi perfil".
 - Aviso de publicidad en cada video con link. Ya va automático. Amazon además pide una frase de afiliado visible en el perfil o la bio [verificar el texto exacto].
@@ -28,7 +28,7 @@ Desde el paso 4, el pipeline pone solo el `🛒 link` y el aviso de afiliado en 
 | Qué | Cuándo | Costo |
 | --- | --- | --- |
 | **TikTok Shop afiliados** (productos de cualquier tipo con carrito dentro del video) | Cuando la cuenta cumpla los requisitos de seguidores y edad [verificar el mínimo en México] | $0 |
-| Cuenta nueva **solo de productos** (hallazgos, gadgets o productos útiles): faceless con el mismo pipeline, plantilla "3 cosas que…" | Cuando la cuenta 1 pase la puerta de calidad (`docs/control-de-calidad.md`) | ~$220–500 MXN/mes, igual que otra cuenta |
+| **Canal de productos** (ya planeado en `plan-productos-animados.md`, fuera de este repo): su fase 0 (abrir cuentas y Mercado Libre Afiliados) se hace hoy. Producir con el mismo pipeline cuando ese plan lo marque | Según ese plan | ~$220–500 MXN/mes, igual que otra cuenta |
 | Productos digitales (Hotmart y similares, comisiones más altas) | Si una audiencia pide cursos o guías del nicho | $0 |
 | Metricool Starter para programar más posts | Cuando el plan gratis se quede corto | ~US$25/mes [verificar] |
 
