@@ -2,6 +2,48 @@
  "nota": "Cola de producción. Diego marca prioridad (1 = primero). estado: pendiente | guion | revisión | publicado. El orden de prioridad es una propuesta hasta que Diego marque las suyas. cuenta: id de cuentas.json. Las historias de una cuenta en espera no se producen hasta que esa cuenta abra.",
  "historias": [
   {
+   "id": "27-bioshock-atlas",
+   "titulo": "BioShock: el hombre que te dio órdenes todo el juego",
+   "obra": "BioShock",
+   "autor": "2K / Irrational Games",
+   "anio": 2007,
+   "tipo": "videojuego",
+   "nicho": "lore de videojuegos, distopía",
+   "estructura": "A",
+   "prioridad": 0,
+   "estado": "idea",
+   "senal": "Reel de BioShock en IG: 779 likes, 243 compartidos, 111 guardados, 6.3K vistas (9-dic-2026), 6x el siguiente mejor",
+   "cuenta": "historias"
+  },
+  {
+   "id": "28-bioshock-little-sisters",
+   "titulo": "BioShock: de dónde salen las Little Sisters y los Big Daddies",
+   "obra": "BioShock / BioShock 2",
+   "autor": "2K",
+   "anio": 2007,
+   "tipo": "videojuego",
+   "nicho": "lore de videojuegos, distopía",
+   "estructura": "A",
+   "prioridad": 0,
+   "estado": "idea",
+   "senal": "serie BioShock",
+   "cuenta": "historias"
+  },
+  {
+   "id": "29-bioshock-infinite",
+   "titulo": "BioShock Infinite: la ciudad en el cielo que era el espejo de Rapture",
+   "obra": "BioShock Infinite",
+   "autor": "2K / Irrational Games",
+   "anio": 2013,
+   "tipo": "videojuego",
+   "nicho": "lore de videojuegos, distopía",
+   "estructura": "A",
+   "prioridad": 0,
+   "estado": "idea",
+   "senal": "serie BioShock",
+   "cuenta": "historias"
+  },
+  {
    "id": "01-no-tengo-boca",
    "titulo": "No tengo boca y debo gritar",
    "obra": "I Have No Mouth, and I Must Scream",
