@@ -27,6 +27,18 @@ def expand(prompt: str, personajes: dict) -> str:
     return prompt
 
 
+def con_afiliado(descripcion: str, vid: str) -> str:
+    """Agrega el link de afiliado (afiliados/links.json) y el aviso, si la historia tiene url."""
+    archivo = ROOT / "afiliados" / "links.json"
+    if not archivo.exists():
+        return descripcion
+    datos = json.loads(archivo.read_text(encoding="utf-8"))
+    link = datos.get("links", {}).get(vid, {})
+    if not link.get("url") or link["url"] in descripcion:
+        return descripcion
+    return f"{descripcion}\n🛒 {link['producto']}: {link['url']}\n{datos.get('aviso', '')}".rstrip()
+
+
 def cover(cfg: Config, img: Path, title: str, out: Path):
     im = Image.open(img).convert("RGB").resize(cfg.size)
     d = ImageDraw.Draw(im)
@@ -177,6 +189,7 @@ def main():
     if imgs[0] is not None:
         cover(cfg, imgs[0], spec["titulo"], outdir / "portada.jpg")
 
+    spec["descripcion"] = con_afiliado(spec["descripcion"], vid)
     caption = f"{spec['titulo']}\n\n{spec['descripcion']}\n\n{' '.join(spec['hashtags'])}"
     (outdir / "post.json").write_text(json.dumps({
         "id": vid,
