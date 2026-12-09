@@ -6,3 +6,6 @@ video/out/
 video/public/*
 !video/public/fonts/
 cache/
+
+# Copias locales para revisar videos (no se versionan)
+revision/
