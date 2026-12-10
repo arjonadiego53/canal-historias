@@ -2,6 +2,21 @@
  "nota": "Cola de producción. Diego marca prioridad (1 = primero). estado: pendiente | guion | revisión | publicado. El orden de prioridad es una propuesta hasta que Diego marque las suyas. cuenta: id de cuentas.json. Las historias de una cuenta en espera no se producen hasta que esa cuenta abra.",
  "historias": [
   {
+   "id": "27-bioshock-little-sisters",
+   "titulo": "Las Little Sisters de BioShock",
+   "obra": "BioShock",
+   "autor": "2K / Irrational Games",
+   "anio": 2007,
+   "tipo": "videojuego",
+   "nicho": "lore",
+   "estructura": "C",
+   "prioridad": 0,
+   "estado": "pendiente",
+   "senal": "pedido en comentarios de IG (respondió que sí) — secuela del video de BioShock",
+   "origen": "comentario",
+   "cuenta": "historias"
+  },
+  {
    "id": "01-no-tengo-boca",
    "titulo": "No tengo boca y debo gritar",
    "obra": "I Have No Mouth, and I Must Scream",
